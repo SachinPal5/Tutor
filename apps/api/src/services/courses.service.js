@@ -59,6 +59,23 @@ async function getCourse(id) {
   return rows[0];
 }
 
+async function getPublicCourse(id) {
+  const { rows } = await db.query(
+    `SELECT c.*, u.full_name AS created_by_name,
+            COUNT(DISTINCT l.id) AS lecture_count,
+            COUNT(DISTINCT ce.id) AS enrollment_count
+     FROM public.courses c
+     JOIN public.users u ON u.id = c.created_by
+     LEFT JOIN public.lectures l ON l.course_id = c.id
+     LEFT JOIN public.course_enrollments ce ON ce.course_id = c.id
+     WHERE c.id = $1 AND c.is_published = TRUE
+     GROUP BY c.id, u.full_name`,
+    [id]
+  );
+  if (!rows[0]) throw new AppError('Course not found', 404);
+  return rows[0];
+}
+
 async function createCourse(data, createdBy) {
   const { title, description, thumbnail_url, is_free, price } = data;
   const { rows } = await db.query(

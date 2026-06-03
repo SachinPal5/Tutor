@@ -7,11 +7,10 @@ import { PageSpinner } from '@/components/ui/Spinner';
 export default function PublicCoursesPage() {
   const [page, setPage] = useState(1);
   const perPage = 9;
-  const { courses, loading } = useCourses({ limit: 200 });
+  const { courses, loading } = useCourses({ limit: 200, publicOnly: true });
 
-  const publishedCourses = courses.filter((c) => c.is_published);
-  const totalPages = Math.max(1, Math.ceil(publishedCourses.length / perPage));
-  const pageCourses = publishedCourses.slice((page - 1) * perPage, page * perPage);
+  const totalPages = Math.max(1, Math.ceil(courses.length / perPage));
+  const pageCourses = courses.slice((page - 1) * perPage, page * perPage);
 
   if (loading) return <PageSpinner />;
 
@@ -35,7 +34,7 @@ export default function PublicCoursesPage() {
         {pageCourses.length === 0 && <p className="text-gray-500 col-span-3">No courses available yet.</p>}
       </div>
 
-      {publishedCourses.length > perPage && (
+      {courses.length > perPage && (
         <div className="mt-8 flex items-center justify-center gap-3">
           <button
             type="button"

@@ -12,6 +12,8 @@ const enrollSchema = Joi.object({
   payment_id: Joi.string().uuid().allow(null).optional(),
 });
 
+router.get('/public', coursesController.listPublic);
+router.get('/public/:id', coursesController.getPublicOne);
 router.get('/', requireRole('admin', 'teacher', 'student'), coursesController.list);
 router.get('/:id', requireRole('admin', 'teacher', 'student'), coursesController.getOne);
 router.post('/', requireRole('admin'), validate(createCourseSchema), coursesController.create);

@@ -24,6 +24,30 @@ async function getOne(req, res, next) {
   }
 }
 
+async function listPublic(req, res, next) {
+  try {
+    const { page = 0, limit = 20, search = '' } = req.query;
+    const result = await coursesService.listCourses({
+      page: parseInt(page),
+      limit: Math.min(parseInt(limit), 100),
+      search,
+      isPublished: true,
+    });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getPublicOne(req, res, next) {
+  try {
+    const course = await coursesService.getPublicCourse(req.params.id);
+    res.json(course);
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function create(req, res, next) {
   try {
     const course = await coursesService.createCourse(req.body, req.user.id);
@@ -70,4 +94,14 @@ async function enroll(req, res, next) {
   }
 }
 
-module.exports = { list, getOne, create, update, publish, remove, enroll };
+module.exports = {
+  list,
+  getOne,
+  listPublic,
+  getPublicOne,
+  create,
+  update,
+  publish,
+  remove,
+  enroll,
+};

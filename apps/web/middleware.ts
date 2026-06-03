@@ -4,9 +4,12 @@ const PUBLIC_ROUTES = [
   '/',
   '/auth/login',
   '/auth/signup',
+  '/auth/verify-email',
+  '/auth/error',
   '/staff/login',
   '/admissions',
   '/courses',
+  '/study',
   '/notes',
 ];
 
