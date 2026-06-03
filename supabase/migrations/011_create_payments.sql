@@ -1,0 +1,2 @@
+-- Migration: 011_create_payments.sql
+-- TODO: paste SQL from PRODUCTION_GUIDE.md section 4

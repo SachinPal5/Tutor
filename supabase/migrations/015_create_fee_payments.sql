@@ -1,0 +1,2 @@
+-- Migration: 015_create_fee_payments.sql
+-- TODO: paste SQL from PRODUCTION_GUIDE.md section 4

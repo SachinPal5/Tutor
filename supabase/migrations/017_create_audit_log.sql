@@ -1,0 +1,2 @@
+-- Migration: 017_create_audit_log.sql
+-- TODO: paste SQL from PRODUCTION_GUIDE.md section 4

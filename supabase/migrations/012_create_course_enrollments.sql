@@ -1,0 +1,2 @@
+-- Migration: 012_create_course_enrollments.sql
+-- TODO: paste SQL from PRODUCTION_GUIDE.md section 4

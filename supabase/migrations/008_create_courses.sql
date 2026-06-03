@@ -1,0 +1,2 @@
+-- Migration: 008_create_courses.sql
+-- TODO: paste SQL from PRODUCTION_GUIDE.md section 4

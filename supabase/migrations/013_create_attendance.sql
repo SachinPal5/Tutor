@@ -1,0 +1,2 @@
+-- Migration: 013_create_attendance.sql
+-- TODO: paste SQL from PRODUCTION_GUIDE.md section 4

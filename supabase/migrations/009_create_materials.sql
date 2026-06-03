@@ -1,0 +1,2 @@
+-- Migration: 009_create_materials.sql
+-- TODO: paste SQL from PRODUCTION_GUIDE.md section 4

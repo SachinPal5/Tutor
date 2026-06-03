@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tuition Management System — Complete Build Guide</title>
+  <style>
+    :root {
+      --primary: #3B82F6;
+      --primary-dark: #1D4ED8;
+      --db-color: #8B5CF6;
+      --backend-color: #10B981;
+      --frontend-color: #F59E0B;
+      --danger: #EF4444;
+      --success: #22C55E;
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --surface2: #263447;
+      --border: #334155;
+      --text: #E2E8F0;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --code-bg: #0D1117;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ─── SIDEBAR ─────────────────────────────────────────── */
+    #sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 24px 0;
+      flex-shrink: 0;
+    }
+
+    #sidebar .logo {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    #sidebar .logo h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    #sidebar .logo p {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .nav-section {
+      margin-bottom: 8px;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 8px 20px 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      transition: all 0.15s;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: var(--surface2);
+      color: var(--text);
+      border-left-color: var(--primary);
+    }
+
+    .nav-item .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ─── MAIN CONTENT ────────────────────────────────────── */
+    #main {
+      flex: 1;
+      padding: 40px 48px;
+      max-width: 960px;
+    }
+
+    /* ─── HERO ────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, #1E293B 0%, #0F172A 60%, #1a1040 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+      margin-bottom: 48px;
+    }
+
+    .hero h1 {
+      font-size: 32px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #60A5FA, #A78BFA, #34D399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 16px;
+      max-width: 600px;
+    }
+
+    .hero .stack-badges {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-blue   { background: #1E3A5F; color: #60A5FA; }
+    .badge-green  { background: #064E3B; color: #34D399; }
+    .badge-purple { background: #2E1065; color: #A78BFA; }
+    .badge-amber  { background: #451A03; color: #FCD34D; }
+
+    /* ─── PHASE CARD ──────────────────────────────────────── */
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+
+    .phase-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .phase-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .phase-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .phase-header .timeline {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-dim);
+      background: var(--surface2);
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .phase-body {
+      padding: 24px;
+    }
+
+    /* ─── STEP ────────────────────────────────────────────── */
+    .step {
+      margin-bottom: 32px;
+    }
+
+    .step:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .step p {
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* ─── CODE BLOCK ──────────────────────────────────────── */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #161b22;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-lang {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .code-file {
+      font-size: 11px;
+      color: #58A6FF;
+      font-family: 'Consolas', 'Monaco', monospace;
+    }
+
+    pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #E6EDF3;
+    }
+
+    .kw { color: #FF7B72; }
+    .str { color: #A5D6FF; }
+    .cm { color: #8B949E; font-style: italic; }
+    .fn { color: #D2A8FF; }
+    .num { color: #79C0FF; }
+    .var { color: #FFA657; }
+
+    /* ─── CHECKLIST ───────────────────────────────────────── */
+    .checklist {
+      list-style: none;
+      margin-bottom: 16px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .checklist li::before {
+      content: '☐';
+      font-size: 16px;
+      color: var(--text-dim);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ─── ALERT BOXES ─────────────────────────────────────── */
+    .alert {
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      border-left: 4px solid;
+      display: flex;
+      gap: 10px;
+    }
+
+    .alert-icon { font-size: 18px; flex-shrink: 0; }
+
+    .alert-warning {
+      background: #422006;
+      border-color: #F59E0B;
+      color: #FCD34D;
+    }
+
+    .alert-danger {
+      background: #3B0D0D;
+      border-color: #EF4444;
+      color: #FCA5A5;
+    }
+
+    .alert-info {
+      background: #0C1A3B;
+      border-color: #3B82F6;
+      color: #93C5FD;
+    }
+
+    .alert-success {
+      background: #052E16;
+      border-color: #22C55E;
+      color: #86EFAC;
+    }
+
+    /* ─── TABLE ───────────────────────────────────────────── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .data-table th {
+      background: var(--surface2);
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .data-table td {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+
+    .data-table tr:hover td {
+      background: rgba(255,255,255,0.02);
+    }
+
+    .data-table code {
+      background: var(--surface2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #60A5FA;
+    }
+
+    /* ─── SECTION HEADERS ─────────────────────────────────── */
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 48px 0 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 20px 0 10px;
+    }
+
+    /* ─── GRID ────────────────────────────────────────────── */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .info-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .info-card h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ─── FLOW DIAGRAM ────────────────────────────────────── */
+    .flow {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      font-family: monospace;
+      font-size: 13px;
+      color: #8B949E;
+      white-space: pre;
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+
+    /* ─── TAGS ────────────────────────────────────────────── */
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tag-admin   { background: #1E3A5F; color: #60A5FA; }
+    .tag-teacher { background: #064E3B; color: #34D399; }
+    .tag-student { background: #451A03; color: #FCD34D; }
+    .tag-public  { background: #1E293B; color: #94A3B8; }
+
+    /* ─── DIVIDER ─────────────────────────────────────────── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 32px 0;
+    }
+
+    /* ─── MIGRATION ORDER ─────────────────────────────────── */
+    .migration-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .migration-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .migration-item .num {
+      color: #8B5CF6;
+      font-weight: 700;
+    }
+
+    /* ─── PROGRESS ────────────────────────────────────────── */
+    .phase-progress {
+      display: flex;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .progress-seg {
+      height: 4px;
+      flex: 1;
+      border-radius: 2px;
+      background: var(--border);
+    }
+
+    .progress-seg.done { background: var(--success); }
+    .progress-seg.active { background: var(--primary); }
+
+    /* ─── INLINE CODE ─────────────────────────────────────── */
+    code {
+      background: var(--surface2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Consolas', monospace;
+      font-size: 13px;
+      color: #60A5FA;
+    }
+
+    /* ─── SCROLLBAR ───────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--surface); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    @media (max-width: 900px) {
+      #sidebar { display: none; }
+      #main { padding: 24px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SIDEBAR NAVIGATION
+════════════════════════════════════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="logo">
+    <h2>Build Guide</h2>
+    <p>Tuition Management System</p>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <a class="nav-item" href="#overview"><span class="dot" style="background:#60A5FA"></span>Architecture</a>
+    <a class="nav-item" href="#tools"><span class="dot" style="background:#60A5FA"></span>Tools & Accounts</a>
+    <a class="nav-item" href="#order"><span class="dot" style="background:#60A5FA"></span>Build Order</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Phase 1 — Foundation</div>
+    <a class="nav-item" href="#phase1-db"><span class="dot" style="background:#8B5CF6"></span>Supabase Setup</a>
+    <a class="nav-item" href="#phase1-migrations"><span class="dot" style="background:#8B5CF6"></span>Run Migrations</a>
+    <a class="nav-item" href="#phase1-rls"><span class="dot" style="background:#8B5CF6"></span>Row Level Security</a>
+    <a class="nav-item" href="#phase1-storage"><span class="dot" style="background:#8B5CF6"></span>Storage Buckets</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Supabase Connection</div>
+    <a class="nav-item" href="#conn-what"><span class="dot" style="background:#06B6D4"></span>What Supabase Is</a>
+    <a class="nav-item" href="#conn-keys"><span class="dot" style="background:#06B6D4"></span>Keys &amp; Where They Go</a>
+    <a class="nav-item" href="#conn-backend"><span class="dot" style="background:#06B6D4"></span>Backend Connection</a>
+    <a class="nav-item" href="#conn-frontend"><span class="dot" style="background:#06B6D4"></span>Frontend Clients</a>
+    <a class="nav-item" href="#conn-auth-flow"><span class="dot" style="background:#06B6D4"></span>Full Auth Flow</a>
+    <a class="nav-item" href="#conn-request"><span class="dot" style="background:#06B6D4"></span>Request Lifecycle</a>
+    <a class="nav-item" href="#conn-verify"><span class="dot" style="background:#06B6D4"></span>Verify Connection</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Phase 2 — Backend</div>
+    <a class="nav-item" href="#phase2-init"><span class="dot" style="background:#10B981"></span>Project Init</a>
+    <a class="nav-item" href="#phase2-middleware"><span class="dot" style="background:#10B981"></span>Middleware</a>
+    <a class="nav-item" href="#phase2-auth"><span class="dot" style="background:#10B981"></span>Auth API</a>
+    <a class="nav-item" href="#phase2-apis"><span class="dot" style="background:#10B981"></span>All API Routes</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Phase 3 — Frontend</div>
+    <a class="nav-item" href="#phase3-init"><span class="dot" style="background:#F59E0B"></span>Next.js Setup</a>
+    <a class="nav-item" href="#phase3-auth"><span class="dot" style="background:#F59E0B"></span>Auth Pages</a>
+    <a class="nav-item" href="#phase3-student"><span class="dot" style="background:#F59E0B"></span>Student Portal</a>
+    <a class="nav-item" href="#phase3-teacher"><span class="dot" style="background:#F59E0B"></span>Teacher Dashboard</a>
+    <a class="nav-item" href="#phase3-admin"><span class="dot" style="background:#F59E0B"></span>Admin Dashboard</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Phase 4 — Payments</div>
+    <a class="nav-item" href="#phase4"><span class="dot" style="background:#F87171"></span>Razorpay / Stripe</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Phase 5 — Production</div>
+    <a class="nav-item" href="#phase5-notifications"><span class="dot" style="background:#34D399"></span>Notifications</a>
+    <a class="nav-item" href="#phase5-testing"><span class="dot" style="background:#34D399"></span>Testing</a>
+    <a class="nav-item" href="#phase5-deploy"><span class="dot" style="background:#34D399"></span>Deployment</a>
+    <a class="nav-item" href="#errors"><span class="dot" style="background:#F87171"></span>Common Errors</a>
+    <a class="nav-item" href="#checklist"><span class="dot" style="background:#34D399"></span>Final Checklist</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════════════════════════════════ -->
+<main id="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Tuition Management System</h1>
+    <p>Complete step-by-step build guide — from empty folder to production. Follow each phase in order. Never skip ahead.</p>
+    <div class="stack-badges">
+      <span class="badge badge-blue">Next.js 14</span>
+      <span class="badge badge-green">Node.js + Express</span>
+      <span class="badge badge-purple">Supabase (PostgreSQL)</span>
+      <span class="badge badge-amber">Tailwind CSS</span>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION: OVERVIEW ════════════════════════════════ -->
+  <h2 class="section-title" id="overview">System Architecture</h2>
+
+  <div class="flow">BROWSER (Student / Teacher / Admin)
+    │
+    │  Next.js App (port 3000)
+    │  ├── Public pages (landing, courses, admissions)
+    │  ├── Student portal (dashboard, classes, materials, fees)
+    │  ├── Teacher panel (attendance, uploads)
+    │  └── Admin panel  (full management)
+    │
+    │  API calls (axios + JWT)
+    │
+    ▼
+NODE.JS EXPRESS API (port 4000)
+    │  Route → Controller → Service → Supabase query
+    │  Middleware: auth check → role check → validate → upload
+    │
+    ▼
+SUPABASE
+    ├── PostgreSQL    18 tables, RLS on every table
+    ├── Auth          JWT tokens, signup trigger
+    └── Storage       public-materials / private-lectures / avatars</div>
+
+  <div class="grid-2">
+    <div class="info-card">
+      <h4>🗂 18 Database Tables</h4>
+      <p>users, students, teachers, classes, class_enrollments, teacher_assignments, courses, course_enrollments, materials, lectures, attendance, fees, payments, fee_payments, admissions, audit_log + extensions</p>
+    </div>
+    <div class="info-card">
+      <h4>👥 3 User Roles</h4>
+      <p><strong>Admin</strong> — full system control. <strong>Teacher</strong> — own assigned classes only. <strong>Student</strong> — enrolled content only. Role stored in <code>public.users.role</code></p>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION: TOOLS ════════════════════════════════════ -->
+  <h2 class="section-title" id="tools">Tools & Accounts You Need First</h2>
+
+  <table class="data-table">
+    <tr>
+      <th>Software / Account</th>
+      <th>What for</th>
+      <th>Cost</th>
+      <th>Install/Link</th>
+    </tr>
+    <tr>
+      <td><strong>Node.js 18+</strong></td>
+      <td>Run the backend API and Next.js</td>
+      <td>Free</td>
+      <td><code>node --version</code> to check</td>
+    </tr>
+    <tr>
+      <td><strong>pnpm</strong></td>
+      <td>Package manager (this project uses pnpm workspaces)</td>
+      <td>Free</td>
+      <td><code>npm install -g pnpm</code></td>
+    </tr>
+    <tr>
+      <td><strong>Git</strong></td>
+      <td>Version control</td>
+      <td>Free</td>
+      <td><code>git --version</code></td>
+    </tr>
+    <tr>
+      <td><strong>VS Code</strong></td>
+      <td>Code editor (install ESLint + Prettier extensions)</td>
+      <td>Free</td>
+      <td>code.visualstudio.com</td>
+    </tr>
+    <tr>
+      <td><strong>Supabase account</strong></td>
+      <td>Database + Auth + Storage (cloud, nothing to install)</td>
+      <td>Free tier</td>
+      <td>supabase.com</td>
+    </tr>
+    <tr>
+      <td><strong>GitHub</strong></td>
+      <td>Code hosting + CI/CD</td>
+      <td>Free</td>
+      <td>github.com</td>
+    </tr>
+    <tr>
+      <td><strong>Vercel</strong></td>
+      <td>Host Next.js frontend</td>
+      <td>Free tier</td>
+      <td>vercel.com</td>
+    </tr>
+    <tr>
+      <td><strong>Railway</strong></td>
+      <td>Host Node.js API</td>
+      <td>~$5/month</td>
+      <td>railway.app</td>
+    </tr>
+    <tr>
+      <td><strong>Resend</strong></td>
+      <td>Send emails (admission, fee reminders)</td>
+      <td>Free tier</td>
+      <td>resend.com</td>
+    </tr>
+  </table>
+
+  <!-- ═══ SECTION: BUILD ORDER ══════════════════════════════ -->
+  <h2 class="section-title" id="order">The Golden Build Order</h2>
+
+  <div class="alert alert-danger">
+    <span class="alert-icon">🚨</span>
+    <div><strong>Critical rule:</strong> Database first. API second. Frontend last. If you build the frontend first and the schema changes later, you will rewrite everything twice.</div>
+  </div>
+
+  <div class="flow">Phase 1 — DATABASE (Supabase)     ← Start here. Everything depends on this.
+    ↓
+Phase 2 — BACKEND (Node.js API)   ← Connect database to outside world.
+    ↓
+Phase 3 — FRONTEND (Next.js)      ← Visual layer on top of the API.
+    ↓
+Phase 4 — PAYMENTS (Razorpay)
+    ↓
+Phase 5 — PRODUCTION (Deploy, monitor, notify)</div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       PHASE 1 — DATABASE
+  ════════════════════════════════════════════════════════════ -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-number" style="background:#2E1065; color:#A78BFA;">1</div>
+      <div>
+        <h2 style="color:#A78BFA;">Phase 1 — Database Foundation</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">Supabase setup, all 18 migrations, RLS policies, storage buckets</p>
+      </div>
+      <span class="timeline">Week 1</span>
+    </div>
+
+    <div class="phase-body">
+
+      <!-- STEP: Supabase Setup -->
+      <div class="step" id="phase1-db">
+        <div class="step-title">
+          <div class="step-icon" style="background:#2E1065; color:#A78BFA;">🗄</div>
+          Step 1.1 — Create Supabase Project
+        </div>
+        <p>Supabase is a cloud service — no local installation needed. Just create a project.</p>
+
+        <ul class="checklist">
+          <li>Go to <strong>supabase.com</strong> → Sign up → New Project</li>
+          <li>Name it <code>tuition-system</code></li>
+          <li>Set a strong database password (save it somewhere safe)</li>
+          <li>Choose region: <code>ap-south-1</code> (India) or closest to your users</li>
+          <li>Wait 2–3 minutes for the project to initialize</li>
+        </ul>
+
+        <h3>Get Your Keys (Settings → API)</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">keys</span><span class="code-file">Supabase Dashboard → Settings → API</span></div>
+          <pre>Project URL       → https://xyzxyz.supabase.co      (used everywhere)
+Anon / public key → eyJhbGciOiJ...                    (safe for frontend)
+Service role key  → eyJhbGciOiJ...                    (BACKEND ONLY — never expose)</pre>
+        </div>
+
+        <div class="alert alert-danger">
+          <span class="alert-icon">🔑</span>
+          <div>The <strong>service_role key</strong> bypasses ALL security. It gives full database access. It goes ONLY in <code>apps/api/.env</code>. Never in the frontend. Never in Git.</div>
+        </div>
+
+        <h3>Configure Auth Settings (Authentication → Settings)</h3>
+        <ul class="checklist">
+          <li>Site URL: <code>http://localhost:3000</code></li>
+          <li>Redirect URLs: <code>http://localhost:3000/auth/callback</code></li>
+          <li>Email confirmations: <strong>OFF</strong> in development, ON in production</li>
+          <li>JWT expiry: <code>3600</code> (1 hour)</li>
+        </ul>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- STEP: Migrations -->
+      <div class="step" id="phase1-migrations">
+        <div class="step-title">
+          <div class="step-icon" style="background:#2E1065; color:#A78BFA;">📋</div>
+          Step 1.2 — Run All 18 Database Migrations
+        </div>
+        <p>Go to <strong>Supabase → SQL Editor → New Query</strong>. Paste each migration file and click Run. Run them in numbered order — never skip or reorder.</p>
+
+        <div class="migration-list">
+          <div class="migration-item"><span class="num">001</span> Enable extensions</div>
+          <div class="migration-item"><span class="num">002</span> users table + trigger</div>
+          <div class="migration-item"><span class="num">003</span> students table</div>
+          <div class="migration-item"><span class="num">004</span> teachers table</div>
+          <div class="migration-item"><span class="num">005</span> classes table</div>
+          <div class="migration-item"><span class="num">006</span> class_enrollments</div>
+          <div class="migration-item"><span class="num">007</span> teacher_assignments</div>
+          <div class="migration-item"><span class="num">008</span> courses table</div>
+          <div class="migration-item"><span class="num">009</span> materials table</div>
+          <div class="migration-item"><span class="num">010</span> lectures table</div>
+          <div class="migration-item"><span class="num">011</span> payments table</div>
+          <div class="migration-item"><span class="num">012</span> course_enrollments</div>
+          <div class="migration-item"><span class="num">013</span> attendance table</div>
+          <div class="migration-item"><span class="num">014</span> fees table</div>
+          <div class="migration-item"><span class="num">015</span> fee_payments</div>
+          <div class="migration-item"><span class="num">016</span> admissions table</div>
+          <div class="migration-item"><span class="num">017</span> audit_log</div>
+          <div class="migration-item"><span class="num">018</span> school_name, board, medium</div>
+        </div>
+
+        <h3>Key migration — Migration 002 creates the user trigger</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">SQL</span><span class="code-file">supabase/migrations/002_create_users.sql</span></div>
+          <pre><span class="cm">-- This trigger auto-creates a public.users row whenever someone signs up</span>
+<span class="kw">CREATE OR REPLACE FUNCTION</span> <span class="fn">public.handle_new_user</span>()
+<span class="kw">RETURNS TRIGGER AS</span> $$
+<span class="kw">BEGIN</span>
+  <span class="kw">INSERT INTO</span> public.users (id, email, full_name, role)
+  <span class="kw">VALUES</span> (
+    NEW.id,
+    NEW.email,
+    <span class="fn">COALESCE</span>(NEW.raw_user_meta_data->><span class="str">'full_name'</span>, <span class="str">'New User'</span>),
+    <span class="fn">COALESCE</span>(NEW.raw_user_meta_data->><span class="str">'role'</span>, <span class="str">'student'</span>)
+  );
+  <span class="kw">RETURN</span> NEW;
+<span class="kw">END</span>;
+$$ <span class="kw">LANGUAGE</span> plpgsql <span class="kw">SECURITY DEFINER</span>;
+
+<span class="kw">CREATE TRIGGER</span> on_auth_user_created
+  <span class="kw">AFTER INSERT ON</span> auth.users
+  <span class="kw">FOR EACH ROW EXECUTE FUNCTION</span> <span class="fn">public.handle_new_user</span>();
+
+<span class="kw">ALTER TABLE</span> public.users <span class="kw">ENABLE ROW LEVEL SECURITY</span>;</pre>
+        </div>
+
+        <h3>Verify migrations ran correctly</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">SQL</span><span class="code-file">SQL Editor — verify tables</span></div>
+          <pre><span class="cm">-- Run this to see all tables</span>
+<span class="kw">SELECT</span> table_name <span class="kw">FROM</span> information_schema.tables
+<span class="kw">WHERE</span> table_schema = <span class="str">'public'</span>
+<span class="kw">ORDER BY</span> table_name;
+
+<span class="cm">-- You should see 16 tables listed (including audit_log)</span></pre>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- STEP: RLS -->
+      <div class="step" id="phase1-rls">
+        <div class="step-title">
+          <div class="step-icon" style="background:#2E1065; color:#A78BFA;">🔒</div>
+          Step 1.3 — Row Level Security (RLS) Policies
+        </div>
+
+        <div class="alert alert-warning">
+          <span class="alert-icon">⚠️</span>
+          <div>RLS is enabled in the migrations, but with no policies, <strong>nobody can read or write anything</strong>. You must run the policy files next.</div>
+        </div>
+
+        <p>Run each file from <code>supabase/policies/</code> in the SQL Editor. Then verify:</p>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">SQL</span><span class="code-file">Verify RLS is on every table</span></div>
+          <pre><span class="kw">SELECT</span> tablename, rowsecurity
+<span class="kw">FROM</span> pg_tables
+<span class="kw">WHERE</span> schemaname = <span class="str">'public'</span>
+<span class="kw">ORDER BY</span> tablename;
+<span class="cm">-- Every row in rowsecurity column MUST show "true"</span></pre>
+        </div>
+
+        <h3>Key RLS policy examples</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">SQL</span><span class="code-file">supabase/policies/students.sql</span></div>
+          <pre><span class="cm">-- Student can only read their own record</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"student_read_own"</span>
+  <span class="kw">ON</span> public.students <span class="kw">FOR SELECT</span>
+  <span class="kw">USING</span> (user_id = <span class="fn">auth.uid</span>());
+
+<span class="cm">-- Admin can do everything</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"admin_all_students"</span>
+  <span class="kw">ON</span> public.students <span class="kw">FOR ALL</span>
+  <span class="kw">USING</span> (
+    <span class="kw">EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> public.users <span class="kw">WHERE</span> id = <span class="fn">auth.uid</span>() <span class="kw">AND</span> role = <span class="str">'admin'</span>)
+  );</pre>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- STEP: Storage -->
+      <div class="step" id="phase1-storage">
+        <div class="step-title">
+          <div class="step-icon" style="background:#2E1065; color:#A78BFA;">🗃</div>
+          Step 1.4 — Create 3 Storage Buckets
+        </div>
+
+        <p>Go to <strong>Supabase → Storage → Buckets → New Bucket</strong> and create:</p>
+
+        <table class="data-table">
+          <tr><th>Bucket Name</th><th>Public?</th><th>Purpose</th><th>Max Size</th></tr>
+          <tr>
+            <td><code>public-materials</code></td>
+            <td>✅ YES</td>
+            <td>Free PDFs, notes — anyone can view</td>
+            <td>20 MB</td>
+          </tr>
+          <tr>
+            <td><code>private-lectures</code></td>
+            <td>❌ NO</td>
+            <td>Paid videos — signed URLs only (1 hour expiry)</td>
+            <td>500 MB</td>
+          </tr>
+          <tr>
+            <td><code>avatars</code></td>
+            <td>✅ YES</td>
+            <td>Profile photos</td>
+            <td>2 MB</td>
+          </tr>
+        </table>
+
+        <div class="alert alert-success">
+          <span class="alert-icon">✅</span>
+          <div>Phase 1 complete when: all 18 migrations ran, RLS verified on all tables, 3 buckets created, auth settings configured.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       SUPABASE CONNECTION (full dedicated section)
+  ════════════════════════════════════════════════════════════ -->
+  <h2 class="section-title" id="conn-what">Supabase Connection — Complete Guide</h2>
+
+  <div class="alert alert-info">
+    <span class="alert-icon">📡</span>
+    <div>This section explains exactly how every layer of the app talks to Supabase — how the Node.js backend connects, how the Next.js frontend connects, which key goes where, and the full request lifecycle from browser click to database row.</div>
+  </div>
+
+  <!-- ── CARD: What Supabase Is ─────────────────────────── -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-number" style="background:#0E4F5A; color:#67E8F9;">S1</div>
+      <div>
+        <h2 style="color:#67E8F9;">What Supabase Actually Is</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">Four services in one — database, auth, storage, and auto-API</p>
+      </div>
+    </div>
+    <div class="phase-body">
+      <div class="flow">Supabase gives you FOUR things in one place:
+
+  ┌─────────────────────────────────────────────────────────────┐
+  │  PostgreSQL Database  → stores ALL your data                │
+  │                         (students, fees, attendance, etc.)  │
+  ├─────────────────────────────────────────────────────────────┤
+  │  Auth                 → handles login, signup, JWT tokens   │
+  │                         (you call this directly from        │
+  │                          Next.js — NOT through your API)    │
+  ├─────────────────────────────────────────────────────────────┤
+  │  Storage              → stores files (PDFs, videos, images) │
+  │                         in buckets with access policies      │
+  ├─────────────────────────────────────────────────────────────┤
+  │  Auto-generated API   → a REST API Supabase makes from      │
+  │                         your tables automatically.           │
+  │                         You do NOT use this directly.        │
+  │                         Your Node.js API uses the JS SDK    │
+  │                         which runs real SQL behind scenes.   │
+  └─────────────────────────────────────────────────────────────┘</div>
+
+      <div class="grid-2">
+        <div class="info-card">
+          <h4 style="color:#67E8F9;">Why not call Supabase directly from Next.js?</h4>
+          <p>You <em>could</em> — but using your own Node.js API gives you: custom business logic (e.g. "when student enrolls, auto-create fee"), audit logging, better error messages, rate limiting, and the ability to change your DB without touching the frontend.</p>
+        </div>
+        <div class="info-card">
+          <h4 style="color:#67E8F9;">Rule: What goes where</h4>
+          <p>
+            <strong>Login / Signup / Logout</strong> → directly to Supabase Auth (NOT your API)<br><br>
+            <strong>All data (students, fees…)</strong> → through your Node.js API<br><br>
+            <strong>File upload</strong> → through your Node.js API → API uploads to Storage
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CARD: Keys ─────────────────────────────────────── -->
+  <div class="phase-card" id="conn-keys">
+    <div class="phase-header">
+      <div class="phase-number" style="background:#0E4F5A; color:#67E8F9;">S2</div>
+      <div>
+        <h2 style="color:#67E8F9;">Keys &amp; Where They Go</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">The most critical security rule in the entire project</p>
+      </div>
+    </div>
+    <div class="phase-body">
+
+      <div class="flow">┌──────────────────────────────────────────────────────────────────┐
+│                       SUPABASE KEYS                              │
+├──────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  SUPABASE_URL         → Both frontend AND backend                │
+│                          It's just a project address, not secret │
+│                          Frontend: NEXT_PUBLIC_SUPABASE_URL      │
+│                          Backend:  SUPABASE_URL                  │
+│                                                                  │
+├──────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ANON KEY (public)    → Frontend ONLY (.env.local)               │
+│                          Prefix: NEXT_PUBLIC_SUPABASE_ANON_KEY   │
+│                          Used for: @supabase/ssr Auth client      │
+│                          RESPECTS Row Level Security             │
+│                          Safe to expose in browser               │
+│                                                                  │
+├──────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  SERVICE ROLE KEY     → Backend ONLY (apps/api/.env)             │
+│  (secret)               NO NEXT_PUBLIC_ prefix — ever            │
+│                          Used by: Node.js Supabase client        │
+│                          BYPASSES all RLS — full DB access       │
+│                          If exposed: anyone owns your database   │
+│                          NEVER in frontend / NEVER in Git        │
+│                                                                  │
+└──────────────────────────────────────────────────────────────────┘</div>
+
+      <div class="alert alert-danger">
+        <span class="alert-icon">🚨</span>
+        <div>If you ever see <code>NEXT_PUBLIC_SUPABASE_SERVICE_KEY</code> in any tutorial — that tutorial is dangerously wrong. Stop following it immediately. The service key in the browser means anyone with DevTools can steal your entire database.</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="info-card">
+          <h4>apps/api/.env</h4>
+          <div class="code-block" style="margin:8px 0 0;">
+            <pre style="padding:12px; font-size:12px;">NODE_ENV=development
+PORT=4000
+
+SUPABASE_URL=https://xyzxyz.supabase.co
+SUPABASE_SERVICE_KEY=eyJhbGciOiJ...
+
+ALLOWED_ORIGINS=http://localhost:3000
+RESEND_API_KEY=re_xxxxxxxxxxxx</pre>
+          </div>
+        </div>
+        <div class="info-card">
+          <h4>apps/web/.env.local</h4>
+          <div class="code-block" style="margin:8px 0 0;">
+            <pre style="padding:12px; font-size:12px;">NEXT_PUBLIC_SUPABASE_URL=https://xyzxyz.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJ...
+
+NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+NEXT_PUBLIC_SITE_URL=http://localhost:3000</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-warning">
+        <span class="alert-icon">⚠️</span>
+        <div>Both <code>.env</code> and <code>.env.local</code> must be in <code>.gitignore</code>. Run <code>echo ".env\n.env.local\n.env.production" >> .gitignore</code> right now before writing any code.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CARD: Backend Connection ───────────────────────── -->
+  <div class="phase-card" id="conn-backend">
+    <div class="phase-header">
+      <div class="phase-number" style="background:#0E4F5A; color:#67E8F9;">S3</div>
+      <div>
+        <h2 style="color:#67E8F9;">Backend → Supabase Connection</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">Node.js connects with the service key — bypasses RLS intentionally</p>
+      </div>
+    </div>
+    <div class="phase-body">
+
+      <div class="flow">Node.js API  ──(service role key)──▶  Supabase Database
+
+Why the backend uses the SERVICE ROLE KEY:
+  1. The backend has already verified who the user is (requireAuth middleware)
+  2. The backend applies its own business rules in the service layer
+  3. The backend writes to the audit log for sensitive changes
+  4. After all checks, it is SAFE to bypass RLS and query directly
+
+Think of it like this:
+  RLS          = security guard at the database door
+  Service key  = VIP pass that skips the guard
+  Node.js API  = responsible manager who checks credentials BEFORE using the VIP pass</div>
+
+      <h3>The Supabase client file — created ONCE, reused everywhere</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">JS</span><span class="code-file">apps/api/src/lib/supabase.js</span></div>
+        <pre><span class="kw">const</span> { createClient } = <span class="fn">require</span>(<span class="str">'@supabase/supabase-js'</span>);
+
+<span class="cm">// Fail fast if env vars are missing — better than silent failures later</span>
+<span class="kw">if</span> (!process.env.SUPABASE_URL)
+  <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'Missing SUPABASE_URL environment variable'</span>);
+<span class="kw">if</span> (!process.env.SUPABASE_SERVICE_KEY)
+  <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'Missing SUPABASE_SERVICE_KEY environment variable'</span>);
+
+<span class="kw">const</span> <span class="var">supabase</span> = <span class="fn">createClient</span>(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_KEY,
+  {
+    auth: {
+      autoRefreshToken: <span class="kw">false</span>,  <span class="cm">// server doesn't need token refresh</span>
+      persistSession: <span class="kw">false</span>,     <span class="cm">// server doesn't persist sessions</span>
+    },
+  }
+);
+
+<span class="cm">// Node.js caches this file after first require() — client is created only ONCE</span>
+<span class="cm">// Every controller and service imports this same shared client</span>
+module.exports = <span class="var">supabase</span>;</pre>
+      </div>
+
+      <h3>What this client can do</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">JS</span><span class="code-file">Usage examples across service files</span></div>
+        <pre><span class="kw">const</span> <span class="var">supabase</span> = <span class="fn">require</span>(<span class="str">'../lib/supabase'</span>);
+
+<span class="cm">// ─── READ data ────────────────────────────────────────────────</span>
+<span class="kw">const</span> { data, error } = <span class="kw">await</span> <span class="var">supabase</span>
+  .<span class="fn">from</span>(<span class="str">'students'</span>)
+  .<span class="fn">select</span>(<span class="str">'*, users(full_name, email)'</span>)  <span class="cm">// join users table</span>
+  .<span class="fn">eq</span>(<span class="str">'is_active'</span>, <span class="kw">true</span>)
+  .<span class="fn">range</span>(<span class="num">0</span>, <span class="num">19</span>);                         <span class="cm">// paginate — always</span>
+
+<span class="cm">// ─── INSERT data ──────────────────────────────────────────────</span>
+<span class="kw">const</span> { data } = <span class="kw">await</span> <span class="var">supabase</span>
+  .<span class="fn">from</span>(<span class="str">'fees'</span>)
+  .<span class="fn">insert</span>({ student_id, amount, due_date, fee_type, status: <span class="str">'pending'</span> })
+  .<span class="fn">select</span>().<span class="fn">single</span>();
+
+<span class="cm">// ─── UPSERT (for attendance corrections) ─────────────────────</span>
+<span class="kw">await</span> <span class="var">supabase</span>
+  .<span class="fn">from</span>(<span class="str">'attendance'</span>)
+  .<span class="fn">upsert</span>({ student_id, class_id, date, status },
+           { onConflict: <span class="str">'student_id,class_id,date'</span> });  <span class="cm">// no duplicate error</span>
+
+<span class="cm">// ─── UPDATE data ──────────────────────────────────────────────</span>
+<span class="kw">await</span> <span class="var">supabase</span>
+  .<span class="fn">from</span>(<span class="str">'fees'</span>)
+  .<span class="fn">update</span>({ status: <span class="str">'paid'</span>, updated_at: <span class="kw">new</span> <span class="fn">Date</span>() })
+  .<span class="fn">eq</span>(<span class="str">'id'</span>, feeId);
+
+<span class="cm">// ─── VERIFY a user's JWT token ────────────────────────────────</span>
+<span class="kw">const</span> { data: { user }, error } = <span class="kw">await</span> <span class="var">supabase</span>.auth.<span class="fn">getUser</span>(token);
+
+<span class="cm">// ─── UPLOAD a file to Storage ─────────────────────────────────</span>
+<span class="kw">const</span> { data } = <span class="kw">await</span> <span class="var">supabase</span>.storage
+  .<span class="fn">from</span>(<span class="str">'public-materials'</span>)
+  .<span class="fn">upload</span>(fileName, file.buffer, { contentType: file.mimetype });
+
+<span class="cm">// ─── SIGNED URL for private videos (1-hour expiry) ────────────</span>
+<span class="kw">const</span> { data } = <span class="kw">await</span> <span class="var">supabase</span>.storage
+  .<span class="fn">from</span>(<span class="str">'private-lectures'</span>)
+  .<span class="fn">createSignedUrl</span>(filePath, <span class="num">3600</span>);  <span class="cm">// 3600 = 1 hour in seconds</span></pre>
+      </div>
+
+      <h3>How auth verification works in the backend (step by step)</h3>
+      <div class="flow">Every protected API request goes through requireAuth middleware:
+
+Step 1  Extract token from the Authorization header
+        "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        token = header.split('Bearer ')[1]
+
+Step 2  Call supabase.auth.getUser(token)
+        → Supabase verifies the JWT signature using the project secret
+        → Returns { user: { id, email } } if valid
+        → Returns { error: "JWT expired" } if token is old
+
+Step 3  Fetch the user's row from public.users using their ID
+        → Gets their role: 'admin' | 'teacher' | 'student'
+        → Checks is_active = true (deactivated accounts are blocked)
+        WHY NOT TRUST JWT CLAIMS? A user's role can be changed by admin
+        after login. JWT won't update until next login. Always verify from DB.
+
+Step 4  Attach to req.user = { id, full_name, role, is_active }
+        → Controllers and services now use req.user.id and req.user.role
+
+Step 5  requireRole('admin') checks req.user.role is in the allowed list
+        → If not: 403 Access Denied
+        → If yes: call next() and continue to the controller</div>
+    </div>
+  </div>
+
+  <!-- ── CARD: Frontend Clients ─────────────────────────── -->
+  <div class="phase-card" id="conn-frontend">
+    <div class="phase-header">
+      <div class="phase-number" style="background:#0E4F5A; color:#67E8F9;">S4</div>
+      <div>
+        <h2 style="color:#67E8F9;">Frontend → Supabase Connection</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">Two separate clients — browser client and server client — used for auth only</p>
+      </div>
+    </div>
+    <div class="phase-body">
+
+      <div class="alert alert-warning">
+        <span class="alert-icon">⚠️</span>
+        <div>The two Supabase clients in the frontend are <strong>for auth only</strong>. All data (students, fees, attendance…) goes through the axios <code>api.ts</code> instance to the Node.js API — not directly to Supabase.</div>
+      </div>
+
+      <h3>Client 1 — Browser client (for Client Components)</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">TypeScript</span><span class="code-file">apps/web/lib/supabase/client.ts</span></div>
+        <pre><span class="kw">import</span> { createBrowserClient } <span class="kw">from</span> <span class="str">'@supabase/ssr'</span>;
+
+<span class="cm">// Call this inside Client Components — creates a browser-side client</span>
+<span class="cm">// Uses ANON KEY — respects RLS — safe in the browser</span>
+<span class="kw">export function</span> <span class="fn">createClient</span>() {
+  <span class="kw">return</span> <span class="fn">createBrowserClient</span>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+}
+
+<span class="cm">// Used in: Client Components ('use client'), custom hooks (useAuth),</span>
+<span class="cm">//          event handlers (onClick, onSubmit), api.ts interceptor</span>
+<span class="cm">// Used for: login, logout, getSession, auth state changes</span>
+<span class="cm">// NOT for: fetching students/fees/attendance data (use api.ts)</span></pre>
+      </div>
+
+      <h3>Client 2 — Server client (for Server Components &amp; middleware)</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">TypeScript</span><span class="code-file">apps/web/lib/supabase/server.ts</span></div>
+        <pre><span class="kw">import</span> { createServerClient } <span class="kw">from</span> <span class="str">'@supabase/ssr'</span>;
+<span class="kw">import</span> { cookies } <span class="kw">from</span> <span class="str">'next/headers'</span>;
+
+<span class="cm">// Call this inside Server Components, Server Actions, Route Handlers</span>
+<span class="cm">// Reads/writes cookies from the HTTP request — needed for SSR auth</span>
+<span class="kw">export async function</span> <span class="fn">createClient</span>() {
+  <span class="kw">const</span> cookieStore = <span class="kw">await</span> <span class="fn">cookies</span>();
+
+  <span class="kw">return</span> <span class="fn">createServerClient</span>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,  <span class="cm">// anon key — NOT service key</span>
+    {
+      cookies: {
+        <span class="fn">getAll</span>() { <span class="kw">return</span> cookieStore.<span class="fn">getAll</span>(); },
+        <span class="fn">setAll</span>(cookiesToSet) {
+          <span class="kw">try</span> {
+            cookiesToSet.<span class="fn">forEach</span>(({ name, value, options }) =>
+              cookieStore.<span class="fn">set</span>(name, value, options)
+            );
+          } <span class="kw">catch</span> {} <span class="cm">// Server Components can't set cookies — middleware handles it</span>
+        },
+      },
+    }
+  );
+}
+
+<span class="cm">// Used in: Server Components (default in App Router), Server Actions,</span>
+<span class="cm">//          middleware.ts, auth/callback/route.ts</span>
+<span class="cm">// Used for: reading user session on server before rendering a page</span>
+<span class="cm">// NOT for: fetching application data (use api.ts)</span></pre>
+      </div>
+
+      <h3>Why two clients? — the core difference</h3>
+      <table class="data-table">
+        <tr><th>Property</th><th>Browser Client (<code>client.ts</code>)</th><th>Server Client (<code>server.ts</code>)</th></tr>
+        <tr><td>Where it runs</td><td>In the user's browser</td><td>On the Next.js server (Vercel)</td></tr>
+        <tr><td>Cookie access</td><td>Reads/writes browser cookies</td><td>Reads from HTTP headers, writes to HTTP response</td></tr>
+        <tr><td>Used in</td><td><code>'use client'</code> components, hooks</td><td>Server Components, <code>middleware.ts</code>, Route Handlers</td></tr>
+        <tr><td>Token refresh</td><td>Handles automatically</td><td>Middleware handles via cookie update</td></tr>
+        <tr><td>Key used</td><td>Anon key (safe in browser)</td><td>Anon key (NOT service key)</td></tr>
+      </table>
+
+      <h3>The Axios API client — attaches JWT to every request automatically</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">TypeScript</span><span class="code-file">apps/web/lib/api.ts — full implementation</span></div>
+        <pre><span class="kw">import</span> axios <span class="kw">from</span> <span class="str">'axios'</span>;
+<span class="kw">import</span> { createClient } <span class="kw">from</span> <span class="str">'./supabase/client'</span>;
+
+<span class="kw">const</span> <span class="var">api</span> = axios.<span class="fn">create</span>({
+  baseURL: process.env.NEXT_PUBLIC_API_URL,  <span class="cm">// http://localhost:4000/api/v1</span>
+  timeout: <span class="num">30000</span>,
+  headers: { <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span> },
+});
+
+<span class="cm">// ─── REQUEST INTERCEPTOR ──────────────────────────────────────</span>
+<span class="cm">// Runs before every api.get() / api.post() / api.put() / api.delete()</span>
+<span class="cm">// You never have to add Authorization headers manually in components</span>
+<span class="var">api</span>.interceptors.request.<span class="fn">use</span>(<span class="kw">async</span> (config) => {
+  <span class="kw">const</span> <span class="var">supabase</span> = <span class="fn">createClient</span>();
+  <span class="kw">const</span> { data: { session } } = <span class="kw">await</span> <span class="var">supabase</span>.auth.<span class="fn">getSession</span>();
+
+  <span class="kw">if</span> (session?.access_token) {
+    config.headers.Authorization = <span class="str">`Bearer ${session.access_token}`</span>;
+  }
+  <span class="kw">return</span> config;
+});
+
+<span class="cm">// ─── RESPONSE INTERCEPTOR ─────────────────────────────────────</span>
+<span class="cm">// If the API returns 401 (expired token), auto-logout and redirect</span>
+<span class="var">api</span>.interceptors.response.<span class="fn">use</span>(
+  (response) => response,
+  <span class="kw">async</span> (error) => {
+    <span class="kw">if</span> (error.response?.status === <span class="num">401</span>) {
+      <span class="kw">const</span> <span class="var">supabase</span> = <span class="fn">createClient</span>();
+      <span class="kw">await</span> <span class="var">supabase</span>.auth.<span class="fn">signOut</span>();
+      window.location.href = <span class="str">'/auth/login'</span>;
+    }
+    <span class="kw">return</span> Promise.<span class="fn">reject</span>(error);
+  }
+);
+
+<span class="kw">export default</span> <span class="var">api</span>;
+
+<span class="cm">// ─── HOW TO USE IN COMPONENTS ────────────────────────────────</span>
+<span class="cm">// import api from '@/lib/api'</span>
+<span class="cm">// const { data } = await api.get('/students?page=0&limit=20')</span>
+<span class="cm">// const { data } = await api.post('/fees', { student_id, amount, due_date })</span>
+<span class="cm">// const { data } = await api.put(`/fees/${id}`, { status: 'paid' })</span>
+<span class="cm">// await api.delete(`/materials/${id}`)</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CARD: Auth Flow ────────────────────────────────── -->
+  <div class="phase-card" id="conn-auth-flow">
+    <div class="phase-header">
+      <div class="phase-number" style="background:#0E4F5A; color:#67E8F9;">S5</div>
+      <div>
+        <h2 style="color:#67E8F9;">Full Auth Flow — Signup, Login &amp; Every Page Request</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">End-to-end auth lifecycle from form submit to session cookie to API call</p>
+      </div>
+    </div>
+    <div class="phase-body">
+
+      <h3>Signup flow</h3>
+      <div class="flow">1.  User fills signup form → submits
+2.  Server Action calls: supabase.auth.signUp({ email, password, options: { data: { full_name, role: 'student' } } })
+3.  Supabase creates row in auth.users (internal table)
+4.  Database trigger handle_new_user() fires AUTOMATICALLY
+    → Inserts row into public.users with same id, email, full_name, role
+5.  Supabase sends confirmation email (if enabled)
+6.  Next.js redirects to /auth/verify-email
+7.  User clicks email link → sent to /auth/callback?code=xxxxx
+8.  Route handler at app/auth/callback/route.ts runs:
+    supabase.auth.exchangeCodeForSession(code)
+    → Supabase returns a session (access_token + refresh_token)
+    → @supabase/ssr stores session in a cookie automatically
+9.  User redirected to /dashboard</div>
+
+      <h3>Login flow</h3>
+      <div class="flow">1.  User fills login form → submits
+2.  supabase.auth.signInWithPassword({ email, password })
+3.  Supabase verifies credentials against auth.users
+4.  Returns session object:
+    {
+      access_token:  "eyJhbGci..."   (JWT, valid 1 hour)
+      refresh_token: "xxxxxxxxxxx"   (used to silently get new access_token)
+      user: { id, email, ... }
+    }
+5.  @supabase/ssr stores session in HTTP-only cookie automatically
+6.  Next.js middleware reads cookie on every subsequent page request
+7.  User redirected to /dashboard</div>
+
+      <h3>Every page request (middleware runs first)</h3>
+      <div class="flow">1.  Browser requests a page: GET /admin/students
+2.  Next.js middleware.ts runs BEFORE the page renders
+3.  Middleware creates a server-side Supabase client
+4.  Calls supabase.auth.getUser()
+    → Reads the session cookie from the HTTP request
+    → If access_token expired: tries to refresh using refresh_token silently
+    → If refresh fails (refresh_token expired too): user is not authenticated
+5.  If NOT authenticated → redirect to /auth/login
+6.  If authenticated → fetch profile.role from public.users
+7.  If role doesn't match the route:
+    /admin/* requires role = 'admin'  → redirect to /dashboard if not admin
+    /teacher/* requires role in ('admin','teacher')
+8.  All checks pass → page renders normally</div>
+
+      <h3>Auth callback route — required for email confirmation</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">TypeScript</span><span class="code-file">apps/web/app/auth/callback/route.ts</span></div>
+        <pre><span class="kw">import</span> { createClient } <span class="kw">from</span> <span class="str">'@/lib/supabase/server'</span>;
+<span class="kw">import</span> { NextRequest, NextResponse } <span class="kw">from</span> <span class="str">'next/server'</span>;
+
+<span class="kw">export async function</span> <span class="fn">GET</span>(request: NextRequest) {
+  <span class="kw">const</span> { searchParams, origin } = <span class="kw">new</span> <span class="fn">URL</span>(request.url);
+  <span class="kw">const</span> code = searchParams.<span class="fn">get</span>(<span class="str">'code'</span>);
+  <span class="kw">const</span> next = searchParams.<span class="fn">get</span>(<span class="str">'next'</span>) ?? <span class="str">'/dashboard'</span>;
+
+  <span class="kw">if</span> (code) {
+    <span class="kw">const</span> supabase = <span class="kw">await</span> <span class="fn">createClient</span>();
+    <span class="kw">const</span> { error } = <span class="kw">await</span> supabase.auth.<span class="fn">exchangeCodeForSession</span>(code);
+
+    <span class="kw">if</span> (!error) {
+      <span class="cm">// Session is now set in cookie — redirect to dashboard</span>
+      <span class="kw">return</span> NextResponse.<span class="fn">redirect</span>(<span class="str">`${origin}${next}`</span>);
+    }
+  }
+
+  <span class="cm">// Code missing or invalid → show error page</span>
+  <span class="kw">return</span> NextResponse.<span class="fn">redirect</span>(<span class="str">`${origin}/auth/error`</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CARD: Request Lifecycle ────────────────────────── -->
+  <div class="phase-card" id="conn-request">
+    <div class="phase-header">
+      <div class="phase-number" style="background:#0E4F5A; color:#67E8F9;">S6</div>
+      <div>
+        <h2 style="color:#67E8F9;">Complete Request Lifecycle</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">Real example — Admin opens Students page. What happens at every layer.</p>
+      </div>
+    </div>
+    <div class="phase-body">
+
+      <div class="flow">SCENARIO: Admin opens /admin/students. Page loads student list.
+
+──────────────────────────────────────────────────────────────────
+STEP 1  Browser requests GET /admin/students
+──────────────────────────────────────────────────────────────────
+
+STEP 2  middleware.ts runs BEFORE the page
+        → server-side supabase client reads session cookie
+        → supabase.auth.getUser() → confirms user is logged in
+        → queries public.users for role → role = 'admin'
+        → /admin/* allowed for admin → page render continues
+
+STEP 3  StudentList component ('use client') mounts
+        → calls useStudents() hook or directly: api.get('/students?page=0&limit=20')
+
+STEP 4  axios request interceptor fires BEFORE the request is sent
+        → supabase.auth.getSession() → gets current access_token from cookie
+        → adds header: Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+STEP 5  Request arrives at Node.js API: GET /api/v1/students?page=0&limit=20
+        Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+STEP 6  requireRole('admin') middleware runs:
+        → requireAuth: extracts token → calls supabase.auth.getUser(token)
+        → Supabase confirms: valid token, user ID = "abc-123"
+        → queries public.users WHERE id = 'abc-123'
+        → role = 'admin', is_active = true → attach to req.user
+        → requireRole: 'admin' is allowed → call next()
+
+STEP 7  students.controller.js handles request
+        → reads: page=0, limit=20 from req.query
+        → calls: students.service.listStudents({ page: 0, limit: 20 })
+
+STEP 8  students.service.js runs database query
+        → uses the service role supabase client (bypasses RLS)
+        → supabase.from('students').select('*, users(full_name, email)')
+             .eq('is_active', true).range(0, 19)
+        → Supabase returns 20 student rows with joined user data
+
+STEP 9  Controller responds:
+        HTTP 200
+        {
+          "data": [{ id, roll_number, school_name, board, users: {...} }, ...],
+          "total": 47,
+          "page": 0,
+          "limit": 20
+        }
+
+STEP 10 axios receives the response in the browser
+         → StudentList component updates state
+         → React re-renders the table with 20 students
+
+STEP 11 Admin clicks "Next Page"
+         → Steps 3–10 repeat with page=1
+
+──────────────────────────────────────────────────────────────────</div>
+    </div>
+  </div>
+
+  <!-- ── CARD: Verify Connection ───────────────────────── -->
+  <div class="phase-card" id="conn-verify">
+    <div class="phase-header">
+      <div class="phase-number" style="background:#0E4F5A; color:#67E8F9;">S7</div>
+      <div>
+        <h2 style="color:#67E8F9;">Verify the Connection Is Working</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">5 tests to run before writing any feature code</p>
+      </div>
+    </div>
+    <div class="phase-body">
+
+      <h3>Test 1 — Backend can reach Supabase</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span></div>
+        <pre><span class="cm"># Start the API</span>
+cd apps/api && npm run dev
+
+<span class="cm"># Hit the health endpoint — should return { status: 'ok' }</span>
+curl http://localhost:4000/health</pre>
+      </div>
+
+      <h3>Test 2 — Signup creates user in both auth.users and public.users</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span></div>
+        <pre>curl -X POST http://localhost:4000/api/v1/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{ "email": "test@example.com", "password": "Test@123456", "full_name": "Test Admin" }'
+
+<span class="cm"># Expected: { "message": "Signup successful. Please check your email." }</span>
+
+<span class="cm"># Then in Supabase Dashboard verify:</span>
+<span class="cm"># Authentication → Users → should show test@example.com</span>
+<span class="cm"># Table Editor → users table → should show a row (trigger ran correctly)</span></pre>
+      </div>
+
+      <h3>Test 3 — Frontend login works and sets session cookie</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">browser</span></div>
+        <pre>1. Open http://localhost:3000/auth/login
+2. Enter email + password from Test 2
+3. Should redirect to /dashboard (not stay on login page)
+4. Open DevTools → Application tab → Cookies → localhost
+5. Look for cookie named: sb-&lt;your-project-ref&gt;-auth-token
+6. That cookie contains your JWT session — if it exists, auth works</pre>
+      </div>
+
+      <h3>Test 4 — Frontend API calls attach the JWT correctly</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">browser</span></div>
+        <pre>1. Log in as admin, navigate to /admin/students
+2. Open DevTools → Network tab
+3. Find the request to localhost:4000/api/v1/students
+4. Click it and check:
+   Request Headers:  Authorization: Bearer eyJhbGci...  ← JWT is attached
+   Response:         { "data": [...], "total": ... }     ← data returned
+   Status:           200                                 ← success</pre>
+      </div>
+
+      <h3>Test 5 — Role protection works (most important security test)</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash</span></div>
+        <pre><span class="cm"># Test 1: No token → 401</span>
+curl http://localhost:4000/api/v1/students
+<span class="cm"># Expected: { "error": "No authentication token provided" }</span>
+
+<span class="cm"># Test 2: Student token trying admin route → 403</span>
+<span class="cm"># Get a student JWT from the browser DevTools → Application → Cookies</span>
+curl http://localhost:4000/api/v1/students \
+  -H "Authorization: Bearer &lt;student-jwt-token&gt;"
+<span class="cm"># Expected: { "error": "Access denied. Need: admin" }</span>
+
+<span class="cm"># Test 3: In browser — log in as student, visit http://localhost:3000/admin/students</span>
+<span class="cm"># Expected: redirected to /dashboard (middleware blocks the route)</span>
+
+<span class="cm"># Verify trigger counts match (in Supabase SQL Editor)</span>
+<span class="cm"># SELECT COUNT(*) FROM auth.users;</span>
+<span class="cm"># SELECT COUNT(*) FROM public.users;</span>
+<span class="cm"># These counts must match — if not, the trigger failed silently</span></pre>
+      </div>
+
+      <h3>Local development setup checklist — run through every new machine</h3>
+      <ul class="checklist">
+        <li>Node.js 18+ installed (<code>node --version</code>)</li>
+        <li>pnpm installed (<code>pnpm --version</code>)</li>
+        <li>Supabase project created with all 18 migrations run</li>
+        <li>All RLS policy files run (verify with <code>SELECT tablename, rowsecurity FROM pg_tables WHERE schemaname = 'public'</code>)</li>
+        <li>3 storage buckets created (public-materials, private-lectures, avatars)</li>
+        <li>Auth settings configured (site URL, redirect URL, email confirmation OFF for dev)</li>
+        <li><code>apps/api/.env</code> created with SUPABASE_URL and SUPABASE_SERVICE_KEY</li>
+        <li><code>apps/web/.env.local</code> created with NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY</li>
+        <li>Both .env files added to .gitignore</li>
+        <li><code>pnpm install</code> run from project root</li>
+        <li>API starts: <code>cd apps/api &amp;&amp; npm run dev</code> — no errors in terminal</li>
+        <li>Frontend starts: <code>cd apps/web &amp;&amp; npm run dev</code> — no errors in terminal</li>
+        <li><code>curl http://localhost:4000/health</code> returns <code>{ "status": "ok" }</code></li>
+        <li><code>http://localhost:3000</code> loads in browser without console errors</li>
+        <li>All 5 connection tests above pass</li>
+      </ul>
+
+      <div class="alert alert-success">
+        <span class="alert-icon">✅</span>
+        <div>Connection is fully verified when all 5 tests pass. Only now should you start writing feature code (student CRUD, attendance, fees, etc.).</div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       PHASE 2 — BACKEND
+  ════════════════════════════════════════════════════════════ -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-number" style="background:#052E16; color:#34D399;">2</div>
+      <div>
+        <h2 style="color:#34D399;">Phase 2 — Node.js Backend API</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">Express server, auth middleware, all 11 resource APIs, file uploads</p>
+      </div>
+      <span class="timeline">Week 1–2</span>
+    </div>
+
+    <div class="phase-body">
+
+      <!-- STEP: Init -->
+      <div class="step" id="phase2-init">
+        <div class="step-title">
+          <div class="step-icon" style="background:#052E16; color:#34D399;">📦</div>
+          Step 2.1 — Initialize the Backend Project
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">bash</span><span class="code-file">Terminal</span></div>
+          <pre><span class="cm"># Create project structure</span>
+mkdir tuition-system && cd tuition-system
+git init
+mkdir -p apps/api/src apps/web packages/shared supabase/migrations
+
+<span class="cm"># Initialize backend</span>
+cd apps/api
+pnpm init
+
+<span class="cm"># Install production dependencies (in this order)</span>
+pnpm add express @supabase/supabase-js zod dotenv
+pnpm add helmet cors morgan
+pnpm add winston express-rate-limit
+pnpm add multer uuid
+pnpm add resend
+
+<span class="cm"># Install dev dependencies</span>
+pnpm add -D nodemon jest supertest</pre>
+        </div>
+
+        <h3>Create <code>apps/api/.env</code> (never commit this file)</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">env</span><span class="code-file">apps/api/.env</span></div>
+          <pre>NODE_ENV=development
+PORT=4000
+
+SUPABASE_URL=https://xyzxyz.supabase.co
+SUPABASE_SERVICE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6...
+
+ALLOWED_ORIGINS=http://localhost:3000
+RESEND_API_KEY=re_xxxxxxxxxxxx</pre>
+        </div>
+
+        <h3>Backend build order (inside <code>apps/api/src/</code>)</h3>
+        <div class="flow">Build files in exactly this order — each one depends on what came before:
+
+1.  lib/supabase.js          → database connection (everything needs this)
+2.  lib/logger.js            → logging setup
+3.  middleware/errorHandler.js   → AppError class + global handler
+4.  middleware/requireAuth.js    → JWT verification + role check
+5.  middleware/rateLimiter.js    → brute force protection
+6.  middleware/validate.js       → zod validation wrapper
+7.  middleware/upload.js         → multer file upload
+8.  app.js                   → wire everything together
+9.  routes/index.js          → main router
+10. For each resource (auth → students → teachers → classes →
+    attendance → materials → lectures → courses → fees → payments → admissions):
+      schemas/  → service/  → controller/  → routes/</div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- STEP: Middleware -->
+      <div class="step" id="phase2-middleware">
+        <div class="step-title">
+          <div class="step-icon" style="background:#052E16; color:#34D399;">🛡</div>
+          Step 2.2 — Core Middleware Files
+        </div>
+
+        <h3>Supabase client (service key — bypasses RLS)</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JS</span><span class="code-file">apps/api/src/lib/supabase.js</span></div>
+          <pre><span class="kw">const</span> { createClient } = <span class="fn">require</span>(<span class="str">'@supabase/supabase-js'</span>);
+
+<span class="kw">if</span> (!process.env.SUPABASE_URL) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'Missing SUPABASE_URL'</span>);
+<span class="kw">if</span> (!process.env.SUPABASE_SERVICE_KEY) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">'Missing SUPABASE_SERVICE_KEY'</span>);
+
+<span class="kw">const</span> <span class="var">supabase</span> = <span class="fn">createClient</span>(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_KEY,
+  { auth: { autoRefreshToken: <span class="kw">false</span>, persistSession: <span class="kw">false</span> } }
+);
+
+module.exports = <span class="var">supabase</span>;</pre>
+        </div>
+
+        <h3>Auth middleware (requireAuth + requireRole)</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JS</span><span class="code-file">apps/api/src/middleware/requireAuth.js</span></div>
+          <pre><span class="kw">const</span> <span class="var">supabase</span> = <span class="fn">require</span>(<span class="str">'../lib/supabase'</span>);
+<span class="kw">const</span> { AppError } = <span class="fn">require</span>(<span class="str">'./errorHandler'</span>);
+
+<span class="kw">async function</span> <span class="fn">requireAuth</span>(req, res, next) {
+  <span class="kw">const</span> <span class="var">token</span> = req.headers.authorization?.split(<span class="str">'Bearer '</span>)[<span class="num">1</span>];
+  <span class="kw">if</span> (!<span class="var">token</span>) <span class="kw">throw new</span> <span class="fn">AppError</span>(<span class="str">'No token provided'</span>, <span class="num">401</span>);
+
+  <span class="kw">const</span> { data: { user }, error } = <span class="kw">await</span> <span class="var">supabase</span>.auth.<span class="fn">getUser</span>(<span class="var">token</span>);
+  <span class="kw">if</span> (error || !user) <span class="kw">throw new</span> <span class="fn">AppError</span>(<span class="str">'Invalid or expired token'</span>, <span class="num">401</span>);
+
+  <span class="cm">// Always fetch role from DB — don't trust JWT claims</span>
+  <span class="kw">const</span> { data: profile } = <span class="kw">await</span> <span class="var">supabase</span>
+    .<span class="fn">from</span>(<span class="str">'users'</span>).<span class="fn">select</span>(<span class="str">'id, full_name, role, is_active'</span>)
+    .<span class="fn">eq</span>(<span class="str">'id'</span>, user.id).<span class="fn">single</span>();
+
+  <span class="kw">if</span> (!profile?.is_active) <span class="kw">throw new</span> <span class="fn">AppError</span>(<span class="str">'Account deactivated'</span>, <span class="num">403</span>);
+
+  req.user = profile;
+  <span class="fn">next</span>();
+}
+
+<span class="kw">function</span> <span class="fn">requireRole</span>(...roles) {
+  <span class="kw">return</span> [
+    <span class="var">requireAuth</span>,
+    (req, res, next) => {
+      <span class="kw">if</span> (!roles.<span class="fn">includes</span>(req.user.role))
+        <span class="kw">return</span> <span class="fn">next</span>(<span class="kw">new</span> <span class="fn">AppError</span>(<span class="str">`Access denied. Need: ${roles.join(' or ')}`</span>, <span class="num">403</span>));
+      <span class="fn">next</span>();
+    }
+  ];
+}
+
+module.exports = { requireAuth, requireRole };</pre>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- STEP: Auth API -->
+      <div class="step" id="phase2-auth">
+        <div class="step-title">
+          <div class="step-icon" style="background:#052E16; color:#34D399;">🔑</div>
+          Step 2.3 — Auth API Routes
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JS</span><span class="code-file">apps/api/src/routes/auth.routes.js</span></div>
+          <pre><span class="kw">const</span> express = <span class="fn">require</span>(<span class="str">'express'</span>);
+<span class="kw">const</span> router = express.<span class="fn">Router</span>();
+<span class="kw">const</span> { authLimiter } = <span class="fn">require</span>(<span class="str">'../middleware/rateLimiter'</span>);
+
+<span class="cm">// POST /api/v1/auth/login</span>
+router.<span class="fn">post</span>(<span class="str">'/login'</span>, authLimiter, authController.login);
+
+<span class="cm">// GET /api/v1/auth/me (returns current user + role)</span>
+router.<span class="fn">get</span>(<span class="str">'/me'</span>, requireAuth, authController.me);
+
+module.exports = router;</pre>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- STEP: All APIs -->
+      <div class="step" id="phase2-apis">
+        <div class="step-title">
+          <div class="step-icon" style="background:#052E16; color:#34D399;">🛣</div>
+          Step 2.4 — All 11 API Route Modules
+        </div>
+
+        <p>Build each resource in the same pattern: <code>schema → service → controller → route</code></p>
+
+        <table class="data-table">
+          <tr><th>Resource</th><th>Key Endpoints</th><th>Who Can Call</th></tr>
+          <tr>
+            <td><strong>Auth</strong></td>
+            <td><code>POST /auth/login</code> <code>GET /auth/me</code></td>
+            <td><span class="tag tag-public">Public</span></td>
+          </tr>
+          <tr>
+            <td><strong>Students</strong></td>
+            <td><code>GET /students</code> <code>POST /students</code> <code>PUT /students/:id</code></td>
+            <td><span class="tag tag-admin">Admin</span></td>
+          </tr>
+          <tr>
+            <td><strong>Teachers</strong></td>
+            <td><code>GET /teachers</code> <code>POST /teachers</code></td>
+            <td><span class="tag tag-admin">Admin</span></td>
+          </tr>
+          <tr>
+            <td><strong>Classes</strong></td>
+            <td><code>GET /classes</code> <code>POST /classes/:id/enroll</code> <code>POST /classes/:id/assign-teacher</code></td>
+            <td><span class="tag tag-admin">Admin</span> <span class="tag tag-teacher">Teacher (read)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Attendance</strong></td>
+            <td><code>POST /attendance/mark</code> (bulk upsert) <code>GET /attendance/report/:classId</code></td>
+            <td><span class="tag tag-admin">Admin</span> <span class="tag tag-teacher">Teacher</span></td>
+          </tr>
+          <tr>
+            <td><strong>Materials</strong></td>
+            <td><code>GET /materials</code> <code>POST /materials</code> (file upload)</td>
+            <td><span class="tag tag-admin">Admin</span> <span class="tag tag-teacher">Teacher</span> <span class="tag tag-student">Student (read)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Lectures</strong></td>
+            <td><code>GET /lectures/:id/signed-url</code> (1-hour expiry)</td>
+            <td><span class="tag tag-admin">Admin</span> <span class="tag tag-teacher">Teacher</span> <span class="tag tag-student">Student</span></td>
+          </tr>
+          <tr>
+            <td><strong>Courses</strong></td>
+            <td><code>GET /courses</code> (public) <code>POST /courses/:id/enroll</code></td>
+            <td><span class="tag tag-public">Public</span> <span class="tag tag-admin">Admin</span></td>
+          </tr>
+          <tr>
+            <td><strong>Fees</strong></td>
+            <td><code>POST /fees</code> <code>POST /fees/bulk-create</code> <code>GET /fees/pending</code></td>
+            <td><span class="tag tag-admin">Admin</span></td>
+          </tr>
+          <tr>
+            <td><strong>Payments</strong></td>
+            <td><code>POST /payments</code> (auto-updates fee status) <code>GET /payments/receipt/:id</code></td>
+            <td><span class="tag tag-admin">Admin</span></td>
+          </tr>
+          <tr>
+            <td><strong>Admissions</strong></td>
+            <td><code>POST /admissions</code> (public form) <code>PUT /admissions/:id</code> (approve/reject)</td>
+            <td><span class="tag tag-public">Public</span> <span class="tag tag-admin">Admin</span></td>
+          </tr>
+        </table>
+
+        <h3>Example — Students Service (pattern to follow for all resources)</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JS</span><span class="code-file">apps/api/src/services/students.service.js</span></div>
+          <pre><span class="kw">const</span> <span class="var">supabase</span> = <span class="fn">require</span>(<span class="str">'../lib/supabase'</span>);
+<span class="kw">const</span> { AppError } = <span class="fn">require</span>(<span class="str">'../middleware/errorHandler'</span>);
+
+<span class="kw">async function</span> <span class="fn">listStudents</span>({ page = <span class="num">0</span>, limit = <span class="num">20</span>, search = <span class="str">''</span> }) {
+  <span class="kw">let</span> query = <span class="var">supabase</span>
+    .<span class="fn">from</span>(<span class="str">'students'</span>)
+    .<span class="fn">select</span>(<span class="str">'*, users(full_name, email, phone, avatar_url)'</span>, { count: <span class="str">'exact'</span> })
+    .<span class="fn">eq</span>(<span class="str">'is_active'</span>, <span class="kw">true</span>)
+    .<span class="fn">range</span>(page * limit, (page + <span class="num">1</span>) * limit - <span class="num">1</span>);  <span class="cm">// always paginate</span>
+
+  <span class="kw">if</span> (search) query = query.<span class="fn">ilike</span>(<span class="str">'users.full_name'</span>, <span class="str">`%${search}%`</span>);
+
+  <span class="kw">const</span> { data, count, error } = <span class="kw">await</span> query;
+  <span class="kw">if</span> (error) <span class="kw">throw new</span> <span class="fn">AppError</span>(error.message, <span class="num">500</span>);
+  <span class="kw">return</span> { data, total: count, page, limit };
+}
+
+module.exports = { listStudents };</pre>
+        </div>
+
+        <div class="alert alert-success">
+          <span class="alert-icon">✅</span>
+          <div>Phase 2 complete when: <code>curl http://localhost:4000/health</code> returns OK, auth login/me works, all routes return correct status codes (401 without token, 403 for wrong role).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       PHASE 3 — FRONTEND
+  ════════════════════════════════════════════════════════════ -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-number" style="background:#451A03; color:#FCD34D;">3</div>
+      <div>
+        <h2 style="color:#FCD34D;">Phase 3 — Next.js Frontend</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">Auth pages, middleware, student portal, teacher dashboard, admin dashboard</p>
+      </div>
+      <span class="timeline">Weeks 3–6</span>
+    </div>
+
+    <div class="phase-body">
+
+      <!-- STEP: Init -->
+      <div class="step" id="phase3-init">
+        <div class="step-title">
+          <div class="step-icon" style="background:#451A03; color:#FCD34D;">⚙️</div>
+          Step 3.1 — Initialize Next.js App
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">bash</span><span class="code-file">Terminal — apps/web/</span></div>
+          <pre><span class="cm"># Create the app (App Router, TypeScript, Tailwind)</span>
+npx create-next-app@latest . --typescript --tailwind --app --no-src-dir --import-alias "@/*"
+
+<span class="cm"># Install dependencies in order</span>
+pnpm add @supabase/supabase-js @supabase/ssr
+pnpm add axios
+pnpm add react-hook-form @hookform/resolvers zod
+pnpm add sonner lucide-react
+pnpm add clsx tailwind-merge</pre>
+        </div>
+
+        <h3>Create <code>apps/web/.env.local</code></h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">env</span><span class="code-file">apps/web/.env.local</span></div>
+          <pre>NEXT_PUBLIC_SUPABASE_URL=https://xyzxyz.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6...
+NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+NEXT_PUBLIC_SITE_URL=http://localhost:3000</pre>
+        </div>
+
+        <h3>Frontend build order (inside <code>apps/web/</code>)</h3>
+        <div class="flow">1.  lib/supabase/client.ts    → browser Supabase client (auth only)
+2.  lib/supabase/server.ts    → server Supabase client (server components)
+3.  lib/api.ts                → axios instance with auto JWT attachment
+4.  middleware.ts             → route protection by role
+5.  app/layout.tsx            → root layout with toast provider (sonner)
+6.  app/(public)/auth/login/  → login page — test auth end to end first!
+7.  app/(public)/auth/signup/ → signup page
+8.  app/auth/callback/route.ts → auth callback handler
+9.  Build pages in this order:
+    student dashboard → student classes → student materials →
+    teacher dashboard → teacher attendance → teacher uploads →
+    admin dashboard → admin students → admin fees → admin analytics</div>
+
+        <h3>The Axios API client (auto-attaches JWT)</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">TypeScript</span><span class="code-file">apps/web/lib/api.ts</span></div>
+          <pre><span class="kw">import</span> axios <span class="kw">from</span> <span class="str">'axios'</span>;
+<span class="kw">import</span> { createClient } <span class="kw">from</span> <span class="str">'./supabase/client'</span>;
+
+<span class="kw">const</span> <span class="var">api</span> = axios.<span class="fn">create</span>({
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  timeout: <span class="num">30000</span>,
+});
+
+<span class="cm">// Auto-attach JWT before every request</span>
+<span class="var">api</span>.interceptors.request.<span class="fn">use</span>(<span class="kw">async</span> (config) => {
+  <span class="kw">const</span> <span class="var">supabase</span> = <span class="fn">createClient</span>();
+  <span class="kw">const</span> { data: { session } } = <span class="kw">await</span> <span class="var">supabase</span>.auth.<span class="fn">getSession</span>();
+  <span class="kw">if</span> (session?.access_token)
+    config.headers.Authorization = <span class="str">`Bearer ${session.access_token}`</span>;
+  <span class="kw">return</span> config;
+});
+
+<span class="cm">// Auto-logout on 401</span>
+<span class="var">api</span>.interceptors.response.<span class="fn">use</span>(
+  (res) => res,
+  <span class="kw">async</span> (err) => {
+    <span class="kw">if</span> (err.response?.status === <span class="num">401</span>) {
+      <span class="kw">const</span> <span class="var">supabase</span> = <span class="fn">createClient</span>();
+      <span class="kw">await</span> <span class="var">supabase</span>.auth.<span class="fn">signOut</span>();
+      window.location.href = <span class="str">'/auth/login'</span>;
+    }
+    <span class="kw">return</span> Promise.<span class="fn">reject</span>(err);
+  }
+);
+
+<span class="kw">export default</span> <span class="var">api</span>;</pre>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- STEP: Auth Pages -->
+      <div class="step" id="phase3-auth">
+        <div class="step-title">
+          <div class="step-icon" style="background:#451A03; color:#FCD34D;">🔐</div>
+          Step 3.2 — Auth Pages & Route Middleware
+        </div>
+
+        <h3>Next.js middleware (protects routes by role)</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">TypeScript</span><span class="code-file">apps/web/middleware.ts</span></div>
+          <pre><span class="kw">import</span> { createServerClient } <span class="kw">from</span> <span class="str">'@supabase/ssr'</span>;
+<span class="kw">import</span> { NextResponse, <span class="kw">type</span> NextRequest } <span class="kw">from</span> <span class="str">'next/server'</span>;
+
+<span class="kw">const</span> PUBLIC_ROUTES = [<span class="str">'/'</span>, <span class="str">'/auth/login'</span>, <span class="str">'/auth/signup'</span>, <span class="str">'/auth/callback'</span>, <span class="str">'/admissions'</span>];
+
+<span class="kw">export async function</span> <span class="fn">middleware</span>(request: NextRequest) {
+  <span class="cm">// ... setup supabase server client ...</span>
+  <span class="kw">const</span> { data: { user } } = <span class="kw">await</span> supabase.auth.<span class="fn">getUser</span>();
+  <span class="kw">const</span> pathname = request.nextUrl.pathname;
+
+  <span class="kw">if</span> (PUBLIC_ROUTES.<span class="fn">some</span>(r => pathname.<span class="fn">startsWith</span>(r))) <span class="kw">return</span> supabaseResponse;
+  <span class="kw">if</span> (!user) <span class="kw">return</span> NextResponse.<span class="fn">redirect</span>(<span class="kw">new</span> URL(<span class="str">'/auth/login'</span>, request.url));
+
+  <span class="cm">// Fetch role and redirect if wrong role for the route</span>
+  <span class="kw">const</span> { data: profile } = <span class="kw">await</span> supabase.<span class="fn">from</span>(<span class="str">'users'</span>).<span class="fn">select</span>(<span class="str">'role'</span>)
+    .<span class="fn">eq</span>(<span class="str">'id'</span>, user.id).<span class="fn">single</span>();
+
+  <span class="kw">if</span> (pathname.<span class="fn">startsWith</span>(<span class="str">'/admin'</span>) && profile?.role !== <span class="str">'admin'</span>)
+    <span class="kw">return</span> NextResponse.<span class="fn">redirect</span>(<span class="kw">new</span> URL(<span class="str">'/dashboard'</span>, request.url));
+
+  <span class="kw">return</span> supabaseResponse;
+}</pre>
+        </div>
+
+        <h3>Auth flow diagram</h3>
+        <div class="flow">Signup:
+  User fills form → supabase.auth.signUp() → trigger creates public.users row
+  → email sent → /auth/callback?code=xxx → session set → /dashboard
+
+Login:
+  User fills form → supabase.auth.signInWithPassword() → JWT stored in cookie
+  → middleware reads cookie on every page → /dashboard
+
+Every API Call:
+  api.get('/students') → axios interceptor gets JWT → Authorization: Bearer xxx
+  → Node.js requireAuth verifies token → fetches role from DB → controller runs</div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- STEP: Student Portal -->
+      <div class="step" id="phase3-student">
+        <div class="step-title">
+          <div class="step-icon" style="background:#451A03; color:#FCD34D;">🎓</div>
+          Step 3.3 — Student Portal (Weeks 3–4)
+        </div>
+
+        <p>Build the public-facing side students use daily. Focus on making it feel like YouTube/Udemy — clean cards, progress bars, simple navigation.</p>
+
+        <ul class="checklist">
+          <li>Student dashboard with: continue learning section, class cards, upcoming fees, attendance %, notifications</li>
+          <li>Classes page: list enrolled classes, click to see materials and lectures</li>
+          <li>Materials page: class-organized PDFs with download button. Free materials are public; check enrollment for restricted ones</li>
+          <li>Lectures page: video player with seek bar, duration, title, chapter navigation</li>
+          <li>Courses page: browse published courses, enroll in free courses, lock badge on paid</li>
+          <li>Attendance page: monthly calendar view showing present/absent/late days</li>
+          <li>Fees page: list all fees with status badges (pending=yellow, paid=green, overdue=red)</li>
+          <li>Profile page: view/edit name, phone, avatar</li>
+        </ul>
+
+        <h3>Student page structure</h3>
+        <div class="flow">app/(student)/
+├── layout.tsx                → sidebar + auth check
+├── dashboard/page.tsx         → summary cards
+├── classes/
+│   ├── page.tsx               → enrolled class list
+│   └── [classId]/page.tsx     → class detail + materials + lectures
+├── materials/page.tsx
+├── lectures/[lectureId]/page.tsx  → video player page
+├── courses/
+│   ├── page.tsx               → course catalog
+│   └── [courseId]/page.tsx    → course curriculum + locked lessons
+├── attendance/page.tsx        → calendar view
+└── fees/page.tsx              → fee + payment history</div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- STEP: Teacher Dashboard -->
+      <div class="step" id="phase3-teacher">
+        <div class="step-title">
+          <div class="step-icon" style="background:#451A03; color:#FCD34D;">👨‍🏫</div>
+          Step 3.4 — Teacher Dashboard (Week 5)
+        </div>
+
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ️</span>
+          <div>Teachers only see classes they are assigned to. Every data fetch must filter by <code>teacher_assignments</code>. Never show all classes to a teacher.</div>
+        </div>
+
+        <ul class="checklist">
+          <li>Teacher dashboard: list of assigned classes only</li>
+          <li>Class detail: students list, attendance tab, materials tab</li>
+          <li>Attendance marking: show all students, checkboxes for present/absent/late, bulk "Mark All Present" button, then individual overrides</li>
+          <li>Attendance report: monthly table — rows are students, columns are dates, colored cells for status</li>
+          <li>Upload materials: drag-drop PDF → POST /materials → file stored in Supabase Storage</li>
+          <li>Upload lectures: enter title, video URL, duration, order index</li>
+        </ul>
+
+        <h3>Attendance marking UI logic</h3>
+        <div class="flow">1. Teacher selects class + date
+2. API call: GET /attendance?class_id=X&date=Y
+   → returns existing records (if any)
+3. Show student list pre-filled with existing statuses
+4. Teacher changes any statuses
+5. Click "Save"
+6. API call: POST /attendance/mark
+   Body: { class_id, date, records: [{ student_id, status }, ...] }
+   → Backend uses UPSERT on (student_id, class_id, date) unique constraint
+   → Corrections work without duplicates</div>
+      </div>
+
+      <hr class="divider" />
+
+      <!-- STEP: Admin Dashboard -->
+      <div class="step" id="phase3-admin">
+        <div class="step-title">
+          <div class="step-icon" style="background:#451A03; color:#FCD34D;">⚙️</div>
+          Step 3.5 — Admin Dashboard (Week 6)
+        </div>
+
+        <p>Admin has full system access. Build all management pages.</p>
+
+        <ul class="checklist">
+          <li><strong>Students:</strong> searchable table → add student (with school_name, board, medium fields) → view student detail (tabs: Overview / Classes / Attendance / Fees)</li>
+          <li><strong>Teachers:</strong> list + add teacher with subject, qualification, salary</li>
+          <li><strong>Classes:</strong> create class → assign teachers → enroll students (bulk from list)</li>
+          <li><strong>Admissions:</strong> list pending applications → view detail → approve (auto-creates student account) → reject / waitlist</li>
+          <li><strong>Fees — Single:</strong> select student, amount, due date, fee type, description</li>
+          <li><strong>Fees — Bulk:</strong> select class → creates one fee for every active enrolled student</li>
+          <li><strong>Record Payment:</strong> select student fee → enter amount, method (cash/UPI/bank) → updates fee status automatically</li>
+          <li><strong>Analytics:</strong> revenue chart (Recharts), attendance rate per class, enrollment trends, fee collection rate</li>
+        </ul>
+
+        <h3>Student form — required fields (migration 018)</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">TypeScript</span><span class="code-file">components/features/students/StudentForm.tsx — key fields</span></div>
+          <pre><span class="cm">// school_name, board, medium — added in migration 018</span>
+<span class="cm">// Always include these in student create/update forms</span>
+
+<span class="kw">const</span> boardOptions = [
+  { value: <span class="str">'CBSE'</span>, label: <span class="str">'CBSE'</span> },
+  { value: <span class="str">'ICSE'</span>, label: <span class="str">'ICSE'</span> },
+  { value: <span class="str">'SSC'</span>,  label: <span class="str">'SSC (Gujarat State)'</span> },
+  { value: <span class="str">'GSEB'</span>, label: <span class="str">'GSEB'</span> },
+  { value: <span class="str">'OTHER'</span>,label: <span class="str">'Other'</span> },
+];
+
+<span class="kw">const</span> mediumOptions = [<span class="str">'English'</span>, <span class="str">'Hindi'</span>, <span class="str">'Gujarati'</span>, <span class="str">'Other'</span>];
+
+<span class="cm">// Zod schema</span>
+<span class="kw">const</span> studentSchema = z.<span class="fn">object</span>({
+  full_name:   z.<span class="fn">string</span>().<span class="fn">min</span>(<span class="num">2</span>),
+  email:       z.<span class="fn">string</span>().<span class="fn">email</span>(),
+  phone:       z.<span class="fn">string</span>().<span class="fn">regex</span>(<span class="str">/^\+?[0-9]{10,15}$/</span>),
+  school_name: z.<span class="fn">string</span>().<span class="fn">optional</span>(),
+  board:       z.<span class="fn">enum</span>([<span class="str">'CBSE'</span>, <span class="str">'ICSE'</span>, <span class="str">'SSC'</span>, <span class="str">'GSEB'</span>, <span class="str">'OTHER'</span>]).<span class="fn">optional</span>(),
+  medium:      z.<span class="fn">enum</span>([<span class="str">'English'</span>, <span class="str">'Hindi'</span>, <span class="str">'Gujarati'</span>, <span class="str">'Other'</span>]).<span class="fn">optional</span>(),
+  parent_name: z.<span class="fn">string</span>().<span class="fn">optional</span>(),
+  parent_phone:z.<span class="fn">string</span>().<span class="fn">optional</span>(),
+});</pre>
+        </div>
+
+        <h3>Bulk fee creation logic</h3>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">JS</span><span class="code-file">apps/api/src/services/fees.service.js</span></div>
+          <pre><span class="kw">async function</span> <span class="fn">bulkCreateFees</span>({ class_id, amount, due_date, fee_type, description, created_by }) {
+  <span class="cm">// Get all active enrolled students</span>
+  <span class="kw">const</span> { data: enrollments } = <span class="kw">await</span> <span class="var">supabase</span>
+    .<span class="fn">from</span>(<span class="str">'class_enrollments'</span>)
+    .<span class="fn">select</span>(<span class="str">'student_id'</span>)
+    .<span class="fn">eq</span>(<span class="str">'class_id'</span>, class_id)
+    .<span class="fn">eq</span>(<span class="str">'is_active'</span>, <span class="kw">true</span>);
+
+  <span class="cm">// Guard against duplicates</span>
+  <span class="kw">const</span> feesToCreate = [];
+  <span class="kw">for</span> (<span class="kw">const</span> { student_id } <span class="kw">of</span> enrollments) {
+    <span class="kw">const</span> { data: existing } = <span class="kw">await</span> <span class="var">supabase</span>
+      .<span class="fn">from</span>(<span class="str">'fees'</span>).<span class="fn">select</span>(<span class="str">'id'</span>)
+      .<span class="fn">eq</span>(<span class="str">'student_id'</span>, student_id)
+      .<span class="fn">eq</span>(<span class="str">'fee_type'</span>, fee_type)
+      .<span class="fn">eq</span>(<span class="str">'due_date'</span>, due_date).<span class="fn">single</span>();
+
+    <span class="kw">if</span> (!existing)
+      feesToCreate.<span class="fn">push</span>({ student_id, class_id, amount, due_date, fee_type, description, created_by });
+  }
+
+  <span class="kw">const</span> { data } = <span class="kw">await</span> <span class="var">supabase</span>.<span class="fn">from</span>(<span class="str">'fees'</span>).<span class="fn">insert</span>(feesToCreate);
+  <span class="kw">return</span> data;
+}</pre>
+        </div>
+
+        <div class="alert alert-success">
+          <span class="alert-icon">✅</span>
+          <div>Phase 3 complete when: admin can add students/classes/fees, teacher can mark attendance, student can view materials and watch lectures.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       PHASE 4 — PAYMENTS
+  ════════════════════════════════════════════════════════════ -->
+  <div class="phase-card" id="phase4">
+    <div class="phase-header">
+      <div class="phase-number" style="background:#3B0D0D; color:#FCA5A5;">4</div>
+      <div>
+        <h2 style="color:#FCA5A5;">Phase 4 — Payments Integration</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">Razorpay (India) or Stripe (global) for course purchases and online fee collection</p>
+      </div>
+      <span class="timeline">Week 7</span>
+    </div>
+
+    <div class="phase-body">
+      <div class="step">
+        <p>Install Razorpay SDK and add keys to <code>.env</code>:</p>
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">bash</span></div>
+          <pre>cd apps/api && pnpm add razorpay
+cd ../web && pnpm add razorpay</pre>
+        </div>
+
+        <h3>Payment flow</h3>
+        <div class="flow">1. Student clicks "Pay Fee Online"
+2. Frontend calls: POST /api/v1/payments/create-order
+   → Node.js creates a Razorpay order → returns { order_id, amount }
+3. Frontend opens Razorpay checkout modal
+4. Student pays → Razorpay calls your webhook
+5. POST /api/v1/payments/verify (backend)
+   → verifies signature
+   → inserts into payments table
+   → inserts into fee_payments table
+   → updates fees.status = 'paid' or 'partial'
+   → inserts into audit_log</div>
+
+        <ul class="checklist">
+          <li>Add <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> to <code>apps/api/.env</code></li>
+          <li>Add <code>NEXT_PUBLIC_RAZORPAY_KEY_ID</code> to <code>apps/web/.env.local</code></li>
+          <li>Build payment flow for course enrollment</li>
+          <li>Build payment flow for fee collection</li>
+          <li>Add webhook endpoint to verify payment signatures</li>
+          <li>Generate printable receipts via <code>GET /payments/receipt/:id</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       PHASE 5 — PRODUCTION
+  ════════════════════════════════════════════════════════════ -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-number" style="background:#052E16; color:#86EFAC;">5</div>
+      <div>
+        <h2 style="color:#86EFAC;">Phase 5 — Production, Testing & Analytics</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:2px;">Notifications, tests, deployment, monitoring, analytics</p>
+      </div>
+      <span class="timeline">Weeks 8–9</span>
+    </div>
+
+    <div class="phase-body">
+
+      <div class="step" id="phase5-notifications">
+        <div class="step-title"><div class="step-icon" style="background:#052E16; color:#86EFAC;">📧</div> Notifications (Email + SMS)</div>
+
+        <table class="data-table">
+          <tr><th>Channel</th><th>Tool</th><th>Use Case</th></tr>
+          <tr><td>Email</td><td>Resend (<code>pnpm add resend</code>)</td><td>Admission approved, fee due reminder, welcome email with credentials</td></tr>
+          <tr><td>SMS</td><td>Twilio / MSG91</td><td>Attendance alert to parents, fee overdue reminder</td></tr>
+          <tr><td>In-app</td><td>Supabase Realtime</td><td>Live notifications for new materials, announcements</td></tr>
+        </table>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="step" id="phase5-testing">
+        <div class="step-title"><div class="step-icon" style="background:#052E16; color:#86EFAC;">🧪</div> Testing Strategy</div>
+
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">bash</span></div>
+          <pre><span class="cm"># Run all API tests</span>
+cd apps/api && npm test
+
+<span class="cm"># Run specific test file</span>
+npx jest src/__tests__/students.test.js
+
+<span class="cm"># Type check frontend without building</span>
+cd apps/web && npx tsc --noEmit</pre>
+        </div>
+
+        <h3>What to test (in order of priority)</h3>
+        <ul class="checklist">
+          <li>Auth: 401 without token, 403 for wrong role, 200 for correct role</li>
+          <li>Students: create, read, update, deactivate (not delete)</li>
+          <li>Attendance: mark bulk, correct individual, no duplicates</li>
+          <li>Fees: create single, create bulk (no duplicates), record payment updates status</li>
+          <li>Admissions: public POST works without auth, admin PUT works with admin token</li>
+          <li>File uploads: wrong MIME type rejected, correct type accepted, URL stored in DB</li>
+        </ul>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="step" id="phase5-deploy">
+        <div class="step-title"><div class="step-icon" style="background:#052E16; color:#86EFAC;">🚀</div> Deployment</div>
+
+        <div class="grid-2">
+          <div class="info-card">
+            <h4>🟢 Node.js API → Railway</h4>
+            <p>1. Connect GitHub repo to Railway<br>2. Set root directory to <code>apps/api</code><br>3. Add all production env vars<br>4. Get domain → update <code>ALLOWED_ORIGINS</code><br>5. Test: <code>curl https://your-api.railway.app/health</code></p>
+          </div>
+          <div class="info-card">
+            <h4>▲ Next.js → Vercel</h4>
+            <p>1. <code>cd apps/web && vercel</code><br>2. Add all <code>NEXT_PUBLIC_</code> env vars<br>3. Update <code>NEXT_PUBLIC_API_URL</code> to Railway URL<br>4. Add domain in Supabase Auth settings<br>5. Enable email confirmations</p>
+          </div>
+        </div>
+
+        <h3>Post-deployment updates in Supabase</h3>
+        <ul class="checklist">
+          <li>Authentication → Settings → Site URL: set to your production domain</li>
+          <li>Authentication → Settings → Redirect URLs: add <code>https://yourdomain.com/auth/callback</code></li>
+          <li>Enable Email Confirmations (was OFF in dev)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       COMMON ERRORS
+  ════════════════════════════════════════════════════════════ -->
+  <h2 class="section-title" id="errors">Common Errors & Fixes</h2>
+
+  <div class="phase-card">
+    <div class="phase-body">
+
+      <h3>Error: <code>new row violates row-level security policy</code></h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL</span><span class="code-file">Supabase SQL Editor — debug policies</span></div>
+        <pre><span class="cm">-- Check what policies exist</span>
+<span class="kw">SELECT</span> policyname, cmd, qual <span class="kw">FROM</span> pg_policies <span class="kw">WHERE</span> tablename = <span class="str">'students'</span>;</pre>
+      </div>
+      <p style="color:var(--text-muted); margin-bottom:16px;">Fixes: (1) Check Authorization header in browser DevTools → Network tab. (2) Policy condition may not match user's role. (3) Make sure RLS is enabled AND policies were run.</p>
+
+      <h3>Error: <code>User profile not found</code> in requireAuth</h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">SQL</span><span class="code-file">Fix: manually sync auth users to public.users</span></div>
+        <pre><span class="kw">INSERT INTO</span> public.users (id, email, full_name, role)
+<span class="kw">SELECT</span> au.id, au.email, <span class="str">'Unknown'</span>, <span class="str">'student'</span>
+<span class="kw">FROM</span> auth.users au
+<span class="kw">WHERE</span> au.id <span class="kw">NOT IN</span> (<span class="kw">SELECT</span> id <span class="kw">FROM</span> public.users);</pre>
+      </div>
+
+      <h3>Error: <code>CORS policy blocked</code></h3>
+      <p style="color:var(--text-muted); margin-bottom:16px;">Check <code>ALLOWED_ORIGINS</code> in <code>apps/api/.env</code> exactly matches your frontend URL (no trailing slash). Restart the API after changing .env.</p>
+
+      <h3>Error: <code>JWT expired</code></h3>
+      <p style="color:var(--text-muted); margin-bottom:16px;"><code>@supabase/ssr</code> handles refresh automatically. If users still get logged out, check the auth callback route and that cookies are being set properly.</p>
+
+      <h3>Error: <code>duplicate key value violates unique constraint</code></h3>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">JS</span><span class="code-file">Use upsert for attendance — allows corrections</span></div>
+        <pre><span class="kw">await</span> <span class="var">supabase</span>.<span class="fn">from</span>(<span class="str">'attendance'</span>).<span class="fn">upsert</span>(
+  { student_id, class_id, date, status },
+  { onConflict: <span class="str">'student_id,class_id,date'</span> }
+);</pre>
+      </div>
+
+      <h3>Error: <code>relation "public.students" does not exist</code></h3>
+      <p style="color:var(--text-muted);">Migrations were not run. Go to Supabase SQL Editor and run all files from <code>supabase/migrations/</code> starting from 001.</p>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════════
+       FINAL CHECKLIST
+  ════════════════════════════════════════════════════════════ -->
+  <h2 class="section-title" id="checklist">Production Checklist — Before Going Live</h2>
+
+  <div class="phase-card">
+    <div class="phase-body">
+      <div class="grid-2">
+        <div>
+          <h3>Database</h3>
+          <ul class="checklist">
+            <li>RLS enabled on every table (verify with SQL)</li>
+            <li>Every table has at least one SELECT policy</li>
+            <li>All foreign key columns have indexes</li>
+            <li>Service key ONLY in backend .env</li>
+            <li>Database password is 20+ characters</li>
+            <li>Migration 018 ran (school_name, board, medium)</li>
+          </ul>
+
+          <h3>Auth</h3>
+          <ul class="checklist">
+            <li>Email confirmation enabled in production</li>
+            <li>JWT expiry set to 3600 seconds</li>
+            <li>Role always fetched from DB, not JWT claims</li>
+            <li><code>is_active</code> check in requireAuth middleware</li>
+          </ul>
+        </div>
+        <div>
+          <h3>API</h3>
+          <ul class="checklist">
+            <li>Helmet.js configured and running</li>
+            <li>CORS only allows specific origins (not *)</li>
+            <li>Rate limiting on auth endpoints (10 req/15 min)</li>
+            <li>All inputs validated with zod</li>
+            <li>File MIME type checked (not just extension)</li>
+            <li>Error messages hide stack traces in production</li>
+            <li><code>NODE_ENV=production</code> set</li>
+          </ul>
+
+          <h3>Frontend</h3>
+          <ul class="checklist">
+            <li>No secrets in <code>NEXT_PUBLIC_</code> vars</li>
+            <li>Service role key never in Next.js code</li>
+            <li>All private pages protected by middleware</li>
+            <li>Error boundaries catch rendering crashes</li>
+            <li>Loading skeletons on all data-fetching pages</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ QUICK REFERENCE ══════════════════════════════════ -->
+  <h2 class="section-title">Quick Reference — Dev Commands</h2>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span><span class="code-file">Commands you'll use every day</span></div>
+    <pre><span class="cm"># Start both servers at once (from project root)</span>
+pnpm dev
+
+<span class="cm"># API only (port 4000)</span>
+cd apps/api && npm run dev
+
+<span class="cm"># Frontend only (port 3000)</span>
+cd apps/web && npm run dev
+
+<span class="cm"># Run API tests</span>
+cd apps/api && npm test
+
+<span class="cm"># Type check frontend</span>
+cd apps/web && npx tsc --noEmit
+
+<span class="cm"># Health check (API must be running)</span>
+curl http://localhost:4000/health
+
+<span class="cm"># Test auth returns 401 (correct behavior)</span>
+curl http://localhost:4000/api/v1/students
+
+<span class="cm"># Check DB tables in SQL Editor</span>
+<span class="cm">-- SELECT tablename, rowsecurity FROM pg_tables WHERE schemaname = 'public';</span></pre>
+  </div>
+
+  <div class="alert alert-info" style="margin-top:32px;">
+    <span class="alert-icon">💡</span>
+    <div>
+      <strong>Final rule:</strong> Build the database first. Write the API second. Build the UI last.
+      This order saves you from rewriting everything twice.
+      Every feature follows: <strong>schema → service → controller → route → frontend page</strong>.
+    </div>
+  </div>
+
+  <p style="color:var(--text-dim); font-size:13px; margin-top:40px; padding-top:20px; border-top:1px solid var(--border); text-align:center;">
+    Tuition Management System — Complete Build Guide &nbsp;·&nbsp; Stack: Next.js 14 · Node.js + Express · Supabase
+  </p>
+
+</main>
+
+</body>
+</html>

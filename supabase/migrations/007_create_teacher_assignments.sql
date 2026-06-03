@@ -1,0 +1,2 @@
+-- Migration: 007_create_teacher_assignments.sql
+-- TODO: paste SQL from PRODUCTION_GUIDE.md section 4

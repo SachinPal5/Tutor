@@ -1,0 +1,2 @@
+-- Migration: 010_create_lectures.sql
+-- TODO: paste SQL from PRODUCTION_GUIDE.md section 4

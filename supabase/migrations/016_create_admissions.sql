@@ -1,0 +1,2 @@
+-- Migration: 016_create_admissions.sql
+-- TODO: paste SQL from PRODUCTION_GUIDE.md section 4

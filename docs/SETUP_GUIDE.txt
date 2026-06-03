@@ -1,0 +1,363 @@
+================================================================
+  TUITION MANAGEMENT SYSTEM — SETUP & INSTALL GUIDE
+================================================================
+
+WHO READS THIS FILE:
+  Before writing a single line of code, read this file top to bottom.
+  It tells you what to build first, what to install, and why.
+
+================================================================
+  STEP 1 — ORDER OF BUILDING (VERY IMPORTANT)
+================================================================
+
+  Do NOT start with frontend or backend.
+  Follow this exact order:
+
+  1. Supabase (Database + Auth + Storage)     ← Start here
+  2. Node.js Backend (API)                    ← Second
+  3. Next.js Frontend                         ← Last
+
+  WHY THIS ORDER?
+  - The database is the foundation. Everything depends on it.
+  - The API connects the database to the outside world.
+  - The frontend is just a visual layer on top of the API.
+  - If you build the frontend first and the schema changes later,
+    you will rewrite everything. Start with the database.
+
+================================================================
+  STEP 2 — SUPABASE SETUP (No installation needed)
+================================================================
+
+  Supabase is a cloud service. You do not install it locally.
+
+  What you do:
+  - Create a free account at supabase.com
+  - Create a new project
+  - Go to SQL Editor and run all migration files from:
+      supabase/migrations/ (run them in numbered order 001 to 018)
+  - Go to SQL Editor and run all policy files from:
+      supabase/policies/
+  - Create 3 storage buckets:
+      public-materials   (set to Public)
+      private-lectures   (set to Private)
+      avatars            (set to Public)
+  - Copy your Project URL, Anon Key, and Service Role Key
+    (you will need these in Step 3 and Step 4)
+
+  Tools to install for Supabase CLI (optional but useful):
+  - Node.js 18 or higher
+  - Run: npm install -g supabase   (global install — npm is fine here)
+
+================================================================
+  STEP 3 — BACKEND (Node.js API) — Install Order
+================================================================
+
+  BEFORE INSTALLING:
+  - Make sure Node.js 18+ is installed (run: node --version)
+  - Make sure pnpm is installed (run: npm install -g pnpm)
+  - Go into the apps/api folder
+
+  --------------------------------------------------
+  PRODUCTION DEPENDENCIES (install these first)
+  --------------------------------------------------
+
+  pnpm add express
+    → The web framework. Handles all HTTP routes.
+
+  pnpm add @supabase/supabase-js
+    → Official Supabase client. Used to query the database.
+
+  pnpm add joi
+    → Validates incoming request data before it touches the database.
+      Every API body goes through Joi schemas in src/schemas/ first.
+      (Note: frontend uses Zod — backend uses Joi, never mix them)
+
+  pnpm add helmet
+    → Adds security headers to every response automatically.
+      Protects against common web attacks. Always install this.
+
+  pnpm add cors
+    → Allows your Next.js frontend to call this API.
+      Without this, the browser will block all requests.
+
+  pnpm add morgan
+    → Logs every incoming HTTP request (method, path, status, time).
+      Helps you debug what is hitting your API.
+
+  pnpm add winston
+    → Advanced logging library. Saves logs to files.
+      Morgan logs requests, Winston logs errors and app events.
+
+  pnpm add express-rate-limit
+    → Limits how many requests one IP can make per minute.
+      Prevents brute force attacks on the login endpoint.
+
+  pnpm add multer
+    → Handles file uploads (PDFs, videos).
+      Receives the file from the request before sending to Supabase Storage.
+
+  pnpm add uuid
+    → Generates unique IDs. Used when naming uploaded files.
+
+  pnpm add dotenv
+    → Loads your .env file so environment variables are available.
+      Always the first thing loaded in app.js.
+
+  pnpm add resend
+    → Sends emails (admission confirmed, fee due reminders).
+      Sign up at resend.com for free API key.
+
+  --------------------------------------------------
+  DEVELOPMENT DEPENDENCIES (only used during development)
+  --------------------------------------------------
+
+  pnpm add -D nodemon
+    → Auto-restarts the server when you save a file.
+      Used in the "dev" script: nodemon src/app.js
+
+  pnpm add -D jest
+    → Test framework. Runs all test files in __tests__/ folder.
+
+  pnpm add -D supertest
+    → Makes fake HTTP requests inside tests without starting a real server.
+      Used together with jest.
+
+  --------------------------------------------------
+  INSTALL ORDER FOR BACKEND (run these commands in order)
+  --------------------------------------------------
+
+  1. pnpm add express @supabase/supabase-js joi dotenv
+  2. pnpm add helmet cors morgan
+  3. pnpm add winston express-rate-limit
+  4. pnpm add multer uuid
+  5. pnpm add resend
+  6. pnpm add -D nodemon jest supertest
+
+  --------------------------------------------------
+  WHAT TO BUILD FIRST IN THE BACKEND
+  --------------------------------------------------
+
+  Build in this order inside apps/api/src/
+
+  1. lib/supabase.js          → The database connection (everything needs this)
+  2. lib/logger.js            → Logging setup (needed before errors happen)
+  3. middleware/errorHandler.js   → Global error handler
+  4. middleware/requireAuth.js    → Auth + role check middleware
+  5. middleware/rateLimiter.js    → Rate limiting
+  6. middleware/validate.js       → Joi validation middleware
+  7. middleware/upload.js         → File upload handling
+  8. app.js                   → Wire everything together
+  9. routes/index.js          → Main router
+  10. Then build each resource in this order:
+        auth → students → teachers → classes →
+        attendance → materials → lectures →
+        courses → fees → payments → admissions
+
+  For each resource, build in this order:
+    schema (Joi) → service → controller → route
+
+================================================================
+  STEP 4 — FRONTEND (Next.js) — Install Order
+================================================================
+
+  BEFORE INSTALLING:
+  - Complete Step 3 first. The frontend calls the API.
+  - Go into the apps/web folder.
+  - Next.js itself is created with one command (see below).
+
+  --------------------------------------------------
+  CREATE NEXT.JS APP FIRST (run only once)
+  --------------------------------------------------
+
+  npx create-next-app@latest .
+    Options to choose:
+    - TypeScript: YES
+    - Tailwind CSS: YES
+    - App Router: YES
+    - src/ directory: NO
+    - Import alias: YES (@/*)
+
+  --------------------------------------------------
+  PRODUCTION DEPENDENCIES (install after creating the app)
+  --------------------------------------------------
+
+  pnpm add @supabase/supabase-js @supabase/ssr
+    → Supabase client for Next.js.
+      @supabase/ssr handles cookies properly in App Router.
+      You need BOTH packages, not just one.
+
+  pnpm add axios
+    → Makes HTTP requests to your Node.js API.
+      Cleaner than fetch, easier to add auth headers globally.
+
+  pnpm add react-hook-form
+    → Manages form state and validation.
+      Every form in the app uses this (login, student form, fee form, etc.)
+
+  pnpm add @hookform/resolvers
+    → Connects react-hook-form with zod for frontend validation.
+      Install together with react-hook-form.
+
+  pnpm add zod
+    → Same validation library as the backend.
+      Reuse the same rules on the frontend for instant feedback.
+
+  pnpm add sonner
+    → Shows toast notifications (success, error, info messages).
+      Lightweight and works perfectly with Next.js App Router.
+
+  pnpm add lucide-react
+    → Icon library. Clean, consistent icons for buttons and navigation.
+
+  pnpm add clsx
+    → Utility for combining CSS class names conditionally.
+      Used in almost every component.
+
+  pnpm add tailwind-merge
+    → Merges Tailwind classes without conflicts.
+      Use together with clsx in a cn() utility function.
+
+  --------------------------------------------------
+  OPTIONAL BUT RECOMMENDED (install when you need them)
+  --------------------------------------------------
+
+  pnpm add recharts
+    → Charts for the admin analytics dashboard.
+      Install only when you reach the analytics phase.
+
+  pnpm add @tanstack/react-query
+    → Manages server state (fetching, caching, refetching data).
+      Install when your data fetching gets complex.
+
+  pnpm add date-fns
+    → Date formatting and manipulation.
+      For attendance dates, fee due dates, payment history.
+
+  pnpm add razorpay
+    → Razorpay payment integration.
+      Install only when you start the payments phase.
+
+  --------------------------------------------------
+  INSTALL ORDER FOR FRONTEND (run these commands in order)
+  --------------------------------------------------
+
+  1. npx create-next-app@latest .      (creates the app)
+  2. pnpm add @supabase/supabase-js @supabase/ssr
+  3. pnpm add axios
+  4. pnpm add react-hook-form @hookform/resolvers zod
+  5. pnpm add sonner lucide-react
+  6. pnpm add clsx tailwind-merge
+  (install recharts, react-query, date-fns, razorpay only when needed)
+
+  --------------------------------------------------
+  WHAT TO BUILD FIRST IN THE FRONTEND
+  --------------------------------------------------
+
+  Build in this order inside apps/web/
+
+  1. lib/supabase/client.ts        → Browser Supabase client
+  2. lib/supabase/server.ts        → Server Supabase client
+  3. lib/api.ts                    → Axios instance with JWT auto-attach
+  4. middleware.ts                 → Route protection by role
+  5. app/layout.tsx                → Root layout with toast provider
+  6. app/(public)/auth/login/      → Login page (test auth works end to end)
+  7. app/(public)/auth/signup/     → Signup page
+  8. app/auth/callback/route.ts    → Auth callback handler
+  9. Then build pages in this order:
+        student dashboard → student classes → student materials →
+        teacher dashboard → teacher attendance → teacher uploads →
+        admin dashboard → admin students → admin fees →
+        admin payments → admin analytics
+
+  For each page, build in this order:
+    types → hooks (data fetching) → components → page
+
+================================================================
+  STEP 5 — SHARED TYPES (packages/shared)
+================================================================
+
+  Install nothing here. This folder only contains TypeScript
+  type definition files (.ts files with interfaces and types).
+
+  Create the types for each entity before building that feature:
+    user.ts → student.ts → teacher.ts → class.ts →
+    course.ts → material.ts → lecture.ts →
+    attendance.ts → fee.ts → payment.ts → admission.ts
+
+================================================================
+  OVERALL BUILD ORDER SUMMARY
+================================================================
+
+  Phase 1 — Foundation
+    [ ] Supabase project created
+    [ ] All 18 migration SQL files run in order
+    [ ] All RLS policy files run
+    [ ] 3 storage buckets created
+    [ ] Backend: lib + middleware + app.js
+    [ ] Backend: auth routes working
+    [ ] Frontend: supabase clients + api.ts + middleware.ts
+    [ ] Frontend: login and signup pages working
+    [ ] Test: can sign up, log in, and get role back
+
+  Phase 2 — Student Portal
+    [ ] Backend: students, classes, materials, lectures, courses APIs
+    [ ] Frontend: student dashboard, classes, materials, lectures pages
+
+  Phase 3 — Teacher Dashboard
+    [ ] Backend: teacher assignments, attendance, upload APIs
+    [ ] Frontend: teacher dashboard, class attendance, upload pages
+
+  Phase 4 — Admin Dashboard
+    [ ] Backend: fees, payments, admissions APIs
+    [ ] Frontend: admin dashboard, all management pages
+
+  Phase 5 — Payments
+    [ ] Razorpay integrated in backend
+    [ ] Payment flow working in frontend
+
+  Phase 6 — Polish
+    [ ] Analytics charts
+    [ ] Email notifications
+    [ ] Error boundaries
+    [ ] Loading skeletons
+
+================================================================
+  COMMON MISTAKES — READ BEFORE STARTING
+================================================================
+
+  DO NOT install all libraries at once.
+  Install only what you need for the current phase.
+
+  DO NOT start the frontend before the auth middleware works.
+  If auth is broken, every page will be wrong.
+
+  DO NOT put the Supabase Service Role Key in the frontend.
+  It gives full database access to anyone who finds it.
+  It goes ONLY in apps/api/.env
+
+  DO NOT skip running the RLS policy files.
+  Without RLS, any logged-in user can read all data.
+
+  DO NOT create new migration files for small changes.
+  Add a new numbered migration file for every schema change.
+  Never edit old migration files after they have been run.
+
+================================================================
+  ENVIRONMENT FILES — CREATE THESE BEFORE RUNNING ANYTHING
+================================================================
+
+  apps/api/.env
+    NODE_ENV=development
+    PORT=4000
+    SUPABASE_URL=
+    SUPABASE_SERVICE_KEY=
+    ALLOWED_ORIGINS=http://localhost:3000
+    RESEND_API_KEY=
+
+  apps/web/.env.local
+    NEXT_PUBLIC_SUPABASE_URL=
+    NEXT_PUBLIC_SUPABASE_ANON_KEY=
+    NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+    NEXT_PUBLIC_SITE_URL=http://localhost:3000
+
+================================================================

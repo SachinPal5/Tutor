@@ -1,0 +1,2 @@
+-- Migration: 001_enable_extensions.sql
+-- TODO: paste SQL from PRODUCTION_GUIDE.md section 4

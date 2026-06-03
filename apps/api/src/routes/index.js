@@ -1,0 +1,42 @@
+const { Router } = require('express');
+const authRoutes = require('./auth.routes');
+const studentRoutes = require('./students.routes');
+const teacherRoutes = require('./teachers.routes');
+const classRoutes = require('./classes.routes');
+const courseRoutes = require('./courses.routes');
+const materialRoutes = require('./materials.routes');
+const lectureRoutes = require('./lectures.routes');
+const attendanceRoutes = require('./attendance.routes');
+const feeRoutes = require('./fees.routes');
+const paymentRoutes = require('./payments.routes');
+const admissionRoutes = require('./admissions.routes');
+const teacherSalaryRoutes = require('./teacher_salaries.routes');
+const teacherAttendanceRoutes = require('./teacher_attendance.routes');
+const enquiryRoutes = require('./enquiries.routes');
+const subjectRoutes = require('./subjects.routes');
+const chapterRoutes = require('./chapters.routes');
+const resourceLinkRoutes = require('./resource_links.routes');
+const studyRoutes = require('./study.routes');
+
+const router = Router();
+
+router.use('/auth', authRoutes);
+router.use('/students', studentRoutes);
+router.use('/teachers', teacherRoutes);
+router.use('/classes', classRoutes);
+router.use('/courses', courseRoutes);
+router.use('/materials', materialRoutes);
+router.use('/lectures', lectureRoutes);
+router.use('/attendance', attendanceRoutes);
+router.use('/fees', feeRoutes);
+router.use('/payments', paymentRoutes);
+router.use('/admissions', admissionRoutes);
+router.use('/teacher-salaries', teacherSalaryRoutes);
+router.use('/teacher-attendance', teacherAttendanceRoutes);
+router.use('/enquiries', enquiryRoutes);
+router.use('/subjects', subjectRoutes);
+router.use('/chapters', chapterRoutes);
+router.use('/resource-links', resourceLinkRoutes);
+router.use('/study', studyRoutes);
+
+module.exports = router;
